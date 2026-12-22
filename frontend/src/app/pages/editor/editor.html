@@ -1,0 +1,232 @@
+<div class="page">
+  <div class="page-head enter">
+    <div>
+      <a routerLink="/modelos" class="back"><app-icon name="arrow-left" [size]="16" /> {{ 'Modelos' | t }}</a>
+      <h1>{{ (editing() ? 'Editar modelo' : 'Novo modelo') | t }}</h1>
+      <p>{{ 'Monte o formulário que seu cliente vai responder. A prévia ao lado mostra como ele fica.' | t }}</p>
+    </div>
+    <div class="head-actions">
+      @if (editing() && shareToken()) {
+        <a class="btn btn-secondary" [routerLink]="['/modelos', id(), 'compartilhar']"><app-icon name="share" [size]="16" /> {{ 'Compartilhar' | t }}</a>
+      }
+      <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving() || loading()">
+        {{ (saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Criar modelo') | t }}
+        <span class="btn-dot">
+          @if (saving()) { <span class="spinner"></span> } @else { <app-icon name="check" [size]="16" [stroke]="2.5" /> }
+        </span>
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="layout"><div class="skeleton" style="height: 520px"></div><div class="skeleton" style="height: 520px"></div></div>
+  } @else {
+    <div class="layout">
+      <div class="col enter">
+        @if (error()) {
+          <p class="alert" role="alert"><app-icon name="alert" [size]="18" />{{ error()! | t }}</p>
+        }
+
+        <!-- 1. Tipo de pesquisa -->
+        <section class="card card-pad block">
+          <header class="block-head">
+            <span class="step">1</span>
+            <div>
+              <h2>{{ 'Tipo de pesquisa' | t }}</h2>
+              <p class="muted">{{ editing() ? ('O tipo não muda depois de criado.' | t) : ('Escolha o que você quer medir.' | t) }}</p>
+            </div>
+          </header>
+          <div class="kinds" role="radiogroup" [attr.aria-label]="'Tipo de pesquisa' | t">
+            @for (k of kindList; track k) {
+              <button type="button" role="radio" class="kind" [attr.aria-checked]="kind() === k" [disabled]="editing() && kind() !== k"
+                (click)="applyKind(k)">
+                <span class="kind-top">
+                  <span class="kind-name">{{ kinds[k].name }}</span>
+                  <span class="radio" aria-hidden="true"></span>
+                </span>
+                <span class="kind-long">{{ kinds[k].long }}</span>
+                <span class="kind-measures">{{ kinds[k].measures | t }}</span>
+                <dl>
+                  <div><dt>{{ 'Escala' | t }}</dt><dd>{{ kinds[k].scale | t }}</dd></div>
+                  <div><dt>{{ 'Cálculo' | t }}</dt><dd>{{ kinds[k].formula | t }}</dd></div>
+                  <div><dt>{{ 'Quando usar' | t }}</dt><dd>{{ kinds[k].when | t }}</dd></div>
+                </dl>
+              </button>
+            }
+          </div>
+        </section>
+
+        <!-- 2. Detalhes -->
+        <section class="card card-pad block">
+          <header class="block-head">
+            <span class="step">2</span>
+            <div>
+              <h2>{{ 'Título e textos' | t }}</h2>
+              <p class="muted">{{ 'É o que aparece no topo e no fim da pesquisa.' | t }}</p>
+            </div>
+          </header>
+          <label class="field-label">
+            {{ 'Título do modelo' | t }}
+            <input class="field" maxlength="140" [class.invalid]="submitted() && !title().trim()" [ngModel]="title()" (ngModelChange)="title.set($event)"
+              [placeholder]="'Ex.: Pesquisa de satisfação do atendimento' | t" />
+          </label>
+          <label class="field-label">
+            {{ 'Descrição (opcional)' | t }}
+            <textarea class="field" rows="2" maxlength="600" [ngModel]="description()" (ngModelChange)="description.set($event)"
+              [placeholder]="'Ex.: Leva menos de um minuto.' | t"></textarea>
+          </label>
+          <label class="field-label">
+            {{ 'Mensagem de agradecimento' | t }}
+            <input class="field" maxlength="300" [ngModel]="thankYou()" (ngModelChange)="thankYou.set($event)" />
+          </label>
+        </section>
+
+        <!-- 3. Perguntas -->
+        <section class="card card-pad block">
+          <header class="block-head">
+            <span class="step">3</span>
+            <div class="grow">
+              <h2>{{ 'Perguntas' | t }}</h2>
+              <p class="muted">{{ 'Até {max} perguntas. A principal define a nota do modelo.' | t: { max: max } }}</p>
+            </div>
+            <span class="counter" [class.full]="full()">{{ questions().length }}/{{ max }}</span>
+          </header>
+
+          @if (locked()) {
+            <p class="note"><app-icon name="alert" [size]="16" />
+              {{ 'Este modelo já tem {n} respostas. Você pode editar os textos e a ordem, mas não adicionar, remover ou trocar o tipo das perguntas.' | t: { n: i18n.num(responseCount()) } }}
+            </p>
+          }
+
+          <ol class="questions">
+            @for (q of questions(); track q.uid; let i = $index; let first = $first; let last = $last) {
+              <li class="q" [class.primary]="q.isPrimary">
+                <div class="q-side">
+                  <span class="q-num">{{ i + 1 }}</span>
+                  <button type="button" class="icon-btn sm" (click)="move(i, -1)" [disabled]="first" [attr.aria-label]="'Mover para cima' | t"><app-icon name="chevron-up" [size]="15" /></button>
+                  <button type="button" class="icon-btn sm" (click)="move(i, 1)" [disabled]="last" [attr.aria-label]="'Mover para baixo' | t"><app-icon name="chevron-down" [size]="15" /></button>
+                </div>
+                <div class="q-main">
+                  <div class="q-top">
+                    @if (q.isPrimary) {
+                      <span class="badge" [class]="'badge ' + kind()">
+                        <app-icon name="gauge" [size]="13" />
+                        {{ 'Pergunta principal' | t }} · {{ kind() === 'nps' ? '0–10' : '1–5' }}
+                      </span>
+                    } @else {
+                      <div class="types" role="radiogroup" [attr.aria-label]="'Tipo da pergunta' | t">
+                        @for (tp of typeList; track tp) {
+                          <button type="button" role="radio" [attr.aria-checked]="q.type === tp" [disabled]="locked() && q.type !== tp"
+                            (click)="update(q.uid, { type: tp, required: tp !== 'text' })" [title]="types[tp].hint | t">
+                            <app-icon [name]="types[tp].icon" [size]="14" /> {{ types[tp].label | t }}
+                          </button>
+                        }
+                      </div>
+                    }
+                    <span class="grow"></span>
+                    @if (!q.isPrimary) {
+                      <label class="switch small">
+                        <input type="checkbox" [checked]="q.required" (change)="update(q.uid, { required: !q.required })" />
+                        <span class="track"></span>{{ 'Obrigatória' | t }}
+                      </label>
+                      <button type="button" class="icon-btn sm del" (click)="remove(q.uid)" [disabled]="locked()" [attr.aria-label]="'Remover pergunta' | t">
+                        <app-icon name="trash" [size]="15" />
+                      </button>
+                    }
+                  </div>
+                  <textarea class="field q-text" rows="2" maxlength="300" [class.invalid]="invalidText(q)"
+                    [attr.aria-label]="'Texto da pergunta {n}' | t: { n: i + 1 }"
+                    [placeholder]="'Escreva a pergunta…' | t"
+                    [ngModel]="q.text" (ngModelChange)="update(q.uid, { text: $event })"></textarea>
+                  @if (q.isPrimary && kind() === 'nps') {
+                    <p class="q-hint">{{ 'O NPS usa sempre a escala numérica de 0 a 10, que é o padrão do método.' | t }}</p>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+
+          <div class="add">
+            <span class="add-label">{{ 'Adicionar pergunta' | t }}</span>
+            @for (tp of typeList; track tp) {
+              <button type="button" class="add-btn" (click)="addQuestion(tp)" [disabled]="full() || locked()">
+                <span class="add-ico"><app-icon [name]="types[tp].icon" [size]="16" /></span>
+                <span class="add-txt"><strong>{{ types[tp].label | t }}</strong><small>{{ types[tp].hint | t }}</small></span>
+                <app-icon name="plus" [size]="16" class="add-plus" />
+              </button>
+            }
+            @if (full()) {
+              <p class="muted small">{{ 'Você chegou ao limite de {max} perguntas.' | t: { max: max } }}</p>
+            }
+          </div>
+        </section>
+
+        <!-- 4. Ícone das escalas -->
+        <section class="card card-pad block">
+          <header class="block-head">
+            <span class="step">4</span>
+            <div>
+              <h2>{{ 'Ícone das perguntas de escala' | t }}</h2>
+              <p class="muted">
+                {{ kind() === 'nps'
+                  ? ('Vale para as perguntas de escala de 1 a 5. A pergunta principal do NPS fica sempre em números.' | t)
+                  : ('Como o cliente dá a nota nas perguntas de 1 a 5.' | t) }}
+              </p>
+            </div>
+          </header>
+          <div class="icons" role="radiogroup" [attr.aria-label]="'Ícone das perguntas de escala' | t">
+            @for (ic of icons; track ic.id) {
+              <button type="button" role="radio" class="icon-opt" [attr.aria-checked]="scaleIcon() === ic.id" (click)="scaleIcon.set(ic.id)">
+                <app-scale-input [min]="1" [max]="5" [icon]="ic.id" [value]="4" [readonly]="true" [showLabels]="false" class="mini-scale" />
+                <span>{{ ic.label | t }}</span>
+              </button>
+            }
+          </div>
+          @if (kind() === 'nps' && !hasExtraScale()) {
+            <p class="muted small">{{ 'Dica: adicione uma pergunta de escala para usar o ícone escolhido.' | t }}</p>
+          }
+        </section>
+      </div>
+
+      <!-- Prévia ao vivo -->
+      <aside class="preview-col">
+        <div class="preview-sticky enter-right">
+          <div class="preview-label"><app-icon name="eye" [size]="15" /> {{ 'Prévia' | t }}</div>
+          <div class="preview">
+            <div class="pv-head">
+              <span class="badge" [class]="'badge ' + kind()">{{ kinds[kind()].name }}</span>
+              <h3>{{ title() || ('Título do modelo' | t) }}</h3>
+              @if (description()) { <p>{{ description() }}</p> }
+            </div>
+            @for (q of questions(); track q.uid; let i = $index) {
+              <div class="pv-q">
+                <p class="pv-text">
+                  <span class="pv-n">{{ i + 1 }}.</span> {{ q.text || ('Escreva a pergunta…' | t) }}
+                  @if (q.required) { <span class="req" aria-hidden="true">*</span> }
+                </p>
+                @switch (q.type) {
+                  @case ('scale') {
+                    <app-scale-input [min]="scaleRange(q)[0]" [max]="scaleRange(q)[1]" [icon]="scaleIcon()" [kind]="kind()"
+                      [value]="previewNumber(q.uid)" (valueChange)="setPreview(q.uid, $event)" [label]="q.text" />
+                  }
+                  @case ('boolean') {
+                    <div class="yn">
+                      <button type="button" [attr.aria-pressed]="preview()[q.uid] === true" (click)="setPreview(q.uid, true)"><app-icon name="check" [size]="16" /> {{ 'Sim' | t }}</button>
+                      <button type="button" [attr.aria-pressed]="preview()[q.uid] === false" (click)="setPreview(q.uid, false)"><app-icon name="x" [size]="16" /> {{ 'Não' | t }}</button>
+                    </div>
+                  }
+                  @default {
+                    <textarea class="field" rows="2" [placeholder]="'Escreva sua resposta…' | t" [attr.aria-label]="q.text"></textarea>
+                  }
+                }
+              </div>
+            }
+            <div class="pv-foot">
+              <span class="btn btn-primary plain fake">{{ 'Enviar respostas' | t }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

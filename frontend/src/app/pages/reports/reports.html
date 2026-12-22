@@ -1,0 +1,325 @@
+<div class="page">
+  <div class="page-head enter">
+    <div>
+      <span class="eyebrow">{{ 'Resultados' | t }}</span>
+      <h1>{{ 'Relatórios' | t }}</h1>
+      <p>{{ 'Acompanhe a nota, quem promove e quem critica, e o que os clientes estão dizendo.' | t }}</p>
+    </div>
+    @if (report()) {
+      <button type="button" class="btn btn-secondary" (click)="exportCsv()" [disabled]="exporting()">
+        <app-icon name="download" [size]="16" /> {{ 'Exportar CSV' | t }}
+      </button>
+    }
+  </div>
+
+  @if (templates() !== null && templates()!.length === 0) {
+    <div class="card empty">
+      <app-icon name="chart" [size]="32" />
+      <h2>{{ 'Nenhum modelo ainda' | t }}</h2>
+      <p>{{ 'Crie um modelo e compartilhe com seus clientes para ver os relatórios aqui.' | t }}</p>
+      <a routerLink="/modelos/novo" class="btn btn-primary">{{ 'Criar modelo' | t }} <span class="btn-dot"><app-icon name="plus" [size]="16" /></span></a>
+    </div>
+  } @else {
+    <!-- Filtros numa linha só, acima dos gráficos -->
+    <div class="filters card enter">
+      <label class="f-template">
+        <span class="sr-only">{{ 'Modelo' | t }}</span>
+        <select class="field" [ngModel]="selected()" (ngModelChange)="selectTemplate($event)" [attr.aria-label]="'Modelo' | t">
+          @for (t of templates() ?? []; track t.id) {
+            <option [value]="t.id">{{ kinds[t.kind].name }} · {{ t.title }}</option>
+          }
+        </select>
+      </label>
+      <div class="segmented" role="group" [attr.aria-label]="'Período' | t">
+        @for (p of periods; track p.id) {
+          <button type="button" [attr.aria-pressed]="period() === p.id" (click)="setPeriod(p.id)">{{ p.label | t }}</button>
+        }
+      </div>
+      @if (period() === 'custom') {
+        <div class="range">
+          <label><span class="sr-only">{{ 'De' | t }}</span><input type="date" class="field" [value]="from()" [max]="to()" (change)="setRange('from', $any($event.target).value)" [attr.aria-label]="'De' | t" /></label>
+          <span class="muted">{{ 'até' | t }}</span>
+          <label><span class="sr-only">{{ 'Até' | t }}</span><input type="date" class="field" [value]="to()" [min]="from()" (change)="setRange('to', $any($event.target).value)" [attr.aria-label]="'Até' | t" /></label>
+        </div>
+      } @else if (report()) {
+        <span class="period-text muted">
+          <app-icon name="calendar" [size]="15" />
+          {{ i18n.date(report()!.period.from) }} – {{ i18n.date(report()!.period.to) }}
+        </span>
+      }
+      @if (loading()) { <span class="spinner load" aria-label="Carregando"></span> }
+    </div>
+
+    @if (error()) {
+      <p class="alert" role="alert"><app-icon name="alert" />{{ error()! | t }}</p>
+    }
+
+    @if (!report()) {
+      <div class="grid-a">
+        <div class="skeleton" style="height: 340px"></div>
+        <div class="skeleton" style="height: 340px"></div>
+      </div>
+    } @else {
+      <div class="content" [class.busy]="loading()">
+        <!-- A. Nota principal + indicadores -->
+        <div class="grid-a stagger">
+          <section class="panel-dark hero">
+            <div class="hero-top">
+              <span class="badge nps">{{ kinds[kind()].name }}</span>
+              <span class="hero-name">{{ kinds[kind()].long }}</span>
+            </div>
+            <div class="hero-main">
+              <div class="gauge-box">
+                <app-gauge [value]="s()!.score" [min]="kind() === 'nps' ? -100 : 0" [max]="100" />
+                <div class="gauge-value">
+                  <span class="big">{{ score(s()!.score) }}</span>
+                  @if (delta(s()!.score, s()!.previousScore); as d) {
+                    <span class="delta dark" [class]="'delta dark ' + d.dir">
+                      <app-icon [name]="d.dir === 'down' ? 'trending-down' : 'trending-up'" [size]="13" />
+                      {{ d.text }} {{ 'vs. período anterior' | t }}
+                    </span>
+                  }
+                </div>
+                <div class="gauge-ends"><span>{{ kind() === 'nps' ? '−100' : '0%' }}</span><span>{{ kind() === 'nps' ? '+100' : '100%' }}</span></div>
+              </div>
+              <p class="formula">{{ kinds[kind()].formula | t }}</p>
+            </div>
+            @if (s()!.responses) {
+              <app-split-bar [segments]="segments()" [dark]="true" />
+              <ul class="legend dark">
+                @for (seg of segments(); track seg.key) {
+                  <li><span class="dot" [class]="'dot ' + seg.key"></span>{{ seg.label }} <b>{{ i18n.num(seg.count) }}</b> <span class="muted-d">{{ i18n.num(seg.pct, 1) }}%</span></li>
+                }
+              </ul>
+            } @else {
+              <p class="no-data">{{ 'Nenhuma resposta neste período.' | t }}</p>
+            }
+          </section>
+
+          <div class="kpis">
+            <div class="card kpi">
+              <span class="k-ico"><app-icon name="users" [size]="18" /></span>
+              <span class="k-label">{{ 'Respostas' | t }}</span>
+              <span class="k-value">{{ i18n.num(s()!.responses) }}</span>
+              @if (responsesDelta(); as d) { <span class="delta" [class]="'delta ' + d.dir">{{ d.text }}</span> }
+            </div>
+            <div class="card kpi">
+              <span class="k-ico"><app-icon name="gauge" [size]="18" /></span>
+              <span class="k-label">{{ 'Nota média' | t }}</span>
+              <span class="k-value">{{ i18n.num(s()!.average, 1) }}<small> / {{ kind() === 'nps' ? 10 : 5 }}</small></span>
+              @if (delta(s()!.average, s()!.previousAverage, 1); as d) { <span class="delta" [class]="'delta ' + d.dir">{{ d.text }}</span> }
+            </div>
+            <div class="card kpi">
+              <span class="k-ico pos"><app-icon name="trending-up" [size]="18" /></span>
+              <span class="k-label">{{ 'Taxa de {x}' | t: { x: (labels().positive | t).toLowerCase() } }}</span>
+              <span class="k-value">{{ i18n.num(s()!.positivePct, 1) }}%</span>
+              <span class="k-sub">{{ i18n.num(s()!.positive) }} {{ 'clientes' | t }}</span>
+            </div>
+            <div class="card kpi">
+              <span class="k-ico neu"><app-icon name="user" [size]="18" /></span>
+              <span class="k-label">{{ 'Taxa de {x}' | t: { x: (labels().neutral | t).toLowerCase() } }}</span>
+              <span class="k-value">{{ i18n.num(s()!.neutralPct, 1) }}%</span>
+              <span class="k-sub">{{ i18n.num(s()!.neutral) }} {{ 'clientes' | t }}</span>
+            </div>
+            <div class="card kpi">
+              <span class="k-ico neg"><app-icon name="trending-down" [size]="18" /></span>
+              <span class="k-label">{{ 'Taxa de {x}' | t: { x: (labels().negative | t).toLowerCase() } }}</span>
+              <span class="k-value">{{ i18n.num(s()!.negativePct, 1) }}%</span>
+              <span class="k-sub">{{ i18n.num(s()!.negative) }} {{ 'clientes' | t }}</span>
+            </div>
+            <div class="card kpi">
+              <span class="k-ico"><app-icon name="message" [size]="18" /></span>
+              <span class="k-label">{{ 'Comentários' | t }}</span>
+              <span class="k-value">{{ i18n.num(textCount()) }}</span>
+              <span class="k-sub">{{ 'respostas abertas' | t }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Evolução -->
+        <section class="card card-pad block">
+          <header class="b-head">
+            <div>
+              <h2>{{ 'Evolução da nota' | t }}</h2>
+              <p class="muted">{{ (report()!.period.granularity === 'day' ? 'Por dia' : report()!.period.granularity === 'week' ? 'Por semana' : 'Por mês') | t }} · {{ kinds[kind()].name }}</p>
+            </div>
+          </header>
+          @if (s()!.responses) {
+            <app-line-chart [points]="evolution()" [min]="kind() === 'nps' ? -100 : 0" [max]="100" [fmt]="fmtScore"
+              [ariaLabel]="'Evolução da nota' | t" />
+            <h3 class="sub">{{ 'Respostas por período' | t }}</h3>
+            <app-bar-chart [bars]="volume()" [height]="90" [ariaLabel]="'Respostas por período' | t" />
+          } @else {
+            <p class="no-data light">{{ 'Sem respostas para mostrar no período.' | t }}</p>
+          }
+        </section>
+
+        <!-- C. Pictograma + distribuição -->
+        <div class="grid-c">
+          <section class="card card-pad block">
+            <header class="b-head">
+              <div>
+                <h2>{{ 'Retrato dos clientes' | t }}</h2>
+                <p class="muted">{{ 'Cada figura representa 10% das respostas.' | t }}</p>
+              </div>
+            </header>
+            <app-pictogram [pos]="s()!.positivePct" [neu]="s()!.neutralPct" [neg]="s()!.negativePct" [aria]="pictoLine()" />
+            @if (pictoLine()) { <p class="picto-line">{{ pictoLine() }}</p> }
+            <ul class="legend">
+              @for (seg of segments(); track seg.key) {
+                <li><span class="dot" [class]="'dot ' + seg.key"></span>{{ seg.label }}</li>
+              }
+            </ul>
+          </section>
+
+          <section class="card card-pad block">
+            <header class="b-head">
+              <div>
+                <h2>{{ 'Distribuição das notas' | t }}</h2>
+                <p class="muted">{{ (kind() === 'nps' ? 'Quantas pessoas deram cada nota de 0 a 10' : 'Quantas pessoas deram cada nota de 1 a 5') | t }}</p>
+              </div>
+            </header>
+            <app-bar-chart [bars]="histogram()" [height]="190" [showValues]="true" [ariaLabel]="'Distribuição das notas' | t" />
+            <ul class="legend">
+              @for (seg of segments(); track seg.key) {
+                <li><span class="dot" [class]="'dot ' + seg.key"></span>{{ seg.label }}
+                  <span class="muted">{{ kind() === 'nps' ? (seg.key === 'pos' ? '9–10' : seg.key === 'neu' ? '7–8' : '0–6') : (seg.key === 'pos' ? '4–5' : seg.key === 'neu' ? '3' : '1–2') }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        </div>
+
+        <!-- D. Por pergunta -->
+        <section class="block">
+          <h2 class="section-title">{{ 'Pergunta a pergunta' | t }}</h2>
+          <div class="questions">
+            @for (q of report()!.questions; track q.id; let i = $index) {
+              <article class="card card-pad q" [class.wide]="q.type === 'text'">
+                <header class="q-head">
+                  <span class="q-n">{{ i + 1 }}</span>
+                  <p>{{ q.text }}</p>
+                </header>
+                @switch (q.type) {
+                  @case ('scale') {
+                    <div class="q-stat">
+                      <span class="v">{{ i18n.num(q.average, 1) }}</span>
+                      <span class="muted">{{ 'média' | t }} · {{ i18n.num(q.answered) }} {{ 'respostas' | t }}</span>
+                    </div>
+                    <app-bar-chart [bars]="scaleQuestionBars(q)" [height]="110" [ariaLabel]="q.text" />
+                  }
+                  @case ('boolean') {
+                    <div class="yn">
+                      <div class="yn-row">
+                        <span class="yn-l">{{ 'Sim' | t }}</span>
+                        <span class="yn-track"><span class="yn-fill yes" [style.width.%]="pct(q.yes, q.answered)"></span></span>
+                        <span class="yn-v">{{ pct(q.yes, q.answered) }}% <small>({{ i18n.num(q.yes ?? 0) }})</small></span>
+                      </div>
+                      <div class="yn-row">
+                        <span class="yn-l">{{ 'Não' | t }}</span>
+                        <span class="yn-track"><span class="yn-fill no" [style.width.%]="pct(q.no, q.answered)"></span></span>
+                        <span class="yn-v">{{ pct(q.no, q.answered) }}% <small>({{ i18n.num(q.no ?? 0) }})</small></span>
+                      </div>
+                    </div>
+                  }
+                  @default {
+                    <p class="muted">{{ '{n} respostas escritas' | t: { n: i18n.num(q.answered) } }} · {{ 'veja abaixo em Comentários' | t }}</p>
+                  }
+                }
+              </article>
+            }
+          </div>
+        </section>
+
+        <!-- E. Comentários + canais -->
+        <div class="grid-e">
+          <section class="card card-pad block">
+            <header class="b-head">
+              <div>
+                <h2>{{ 'Comentários' | t }}</h2>
+                <p class="muted">{{ 'O que os clientes escreveram, do mais recente ao mais antigo.' | t }}</p>
+              </div>
+              <div class="segmented small" role="group" [attr.aria-label]="'Filtrar comentários' | t">
+                <button type="button" [attr.aria-pressed]="commentFilter() === 'all'" (click)="commentFilter.set('all')">{{ 'Todos' | t }}</button>
+                <button type="button" [attr.aria-pressed]="commentFilter() === 'positive'" (click)="commentFilter.set('positive')">{{ labels().positive | t }}</button>
+                <button type="button" [attr.aria-pressed]="commentFilter() === 'negative'" (click)="commentFilter.set('negative')">{{ labels().negative | t }}</button>
+              </div>
+            </header>
+            @if (comments().length) {
+              <ul class="comments">
+                @for (c of comments(); track $index) {
+                  <li>
+                    <p class="c-text">“{{ c.text }}”</p>
+                    <div class="c-meta">
+                      <span class="badge" [class]="'badge ' + (c.category ? catClass[c.category] : 'off')">{{ categoryName(c.category) }} · {{ score(c.score) === '—' ? '—' : c.score }}</span>
+                      <span>{{ c.name }}</span>
+                      <span class="muted">{{ i18n.relative(c.createdAt) }}</span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="no-data light">{{ 'Nenhum comentário por aqui.' | t }}</p>
+            }
+          </section>
+
+          <div class="side">
+            <section class="card card-pad block">
+              <h2>{{ 'Canais de origem' | t }}</h2>
+              <ul class="sources">
+                @for (src of report()!.sources; track src.source) {
+                  <li>
+                    <span class="s-ico"><app-icon [name]="sourceInfo[src.source].icon" [size]="16" /></span>
+                    <span class="s-l">{{ sourceInfo[src.source].label | t }}</span>
+                    <span class="s-track"><span [style.width.%]="pct(src.count, sourcesTotal())"></span></span>
+                    <span class="s-v">{{ i18n.num(src.count) }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+            <section class="card card-pad block">
+              <h2>{{ 'Dias com mais respostas' | t }}</h2>
+              <app-bar-chart [bars]="weekdays()" [height]="110" [ariaLabel]="'Dias com mais respostas' | t" />
+            </section>
+          </div>
+        </div>
+
+        <!-- F. Tabela das respostas (também serve de visão em tabela dos gráficos) -->
+        <section class="card block table-card">
+          <header class="b-head pad">
+            <div>
+              <h2>{{ 'Últimas respostas' | t }}</h2>
+              <p class="muted">{{ 'As 50 mais recentes do período. Exporte o CSV para ver todas.' | t }}</p>
+            </div>
+          </header>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ 'Cliente' | t }}</th>
+                  <th>{{ 'Nota' | t }}</th>
+                  <th>{{ 'Categoria' | t }}</th>
+                  <th>{{ 'Canal' | t }}</th>
+                  <th>{{ 'Data' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of report()!.recent; track r.id) {
+                  <tr>
+                    <td><span class="cl-name">{{ r.name }}</span><span class="cl-mail">{{ r.email }}</span></td>
+                    <td class="num">{{ r.score ?? '—' }}</td>
+                    <td><span class="badge" [class]="'badge ' + (r.category ? catClass[r.category] : 'off')">{{ categoryName(r.category) }}</span></td>
+                    <td>{{ sourceInfo[r.source].label | t }}</td>
+                    <td class="muted">{{ i18n.date(r.createdAt, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="no-data light">{{ 'Nenhuma resposta neste período.' | t }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    }
+  }
+</div>

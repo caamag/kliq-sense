@@ -1,0 +1,273 @@
+/* =====================================================================
+   kliq sense — estilos globais
+   Cores e tipografia do Manual de marca Kliq (Sora para títulos, Inter para texto).
+   ===================================================================== */
+
+:root {
+  --noite: #031c04;
+  --noite-2: #0a2a0c;
+  --musgo: #1d302c;
+  --ardosia: #435559;
+  --salvia: #6b8383;
+  --salvia-clara: #8fa5a5;
+  --floresta: #195609;
+  --folha: #87c53a;
+  --folha-simbolo: #4e9a3a;
+  --lima: #b2e32a;
+  --nevoa: #f4f6f3;
+  --broto: #f1f6ec;
+  --borda: #e3eae0;
+  --borda-forte: #dce3dd;
+  --borda-escura: #1f3a22;
+  --texto-2: #3a4a4c;
+
+  /* Categorias das notas (promotores · neutros · detratores): verde e laranja (seguros para daltonismo,
+     validados), cinza como ponto neutro. Variantes -d para o painel escuro. */
+  --pos: #367f22;
+  --neu: #c4cfcb;
+  --neg: #ec9a3e;
+  --neg-ink: #9a4a0c;
+  --neg-bg: #fdf0e3;
+  --pos-d: #478f33;
+  --neu-d: #4a5f5c;
+  --neg-d: #e59448;
+
+  --display: 'Sora', system-ui, sans-serif;
+  --sans: 'Inter', system-ui, sans-serif;
+
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 26px;
+  --shadow-card: 0 1px 2px rgba(3, 28, 4, .04), 0 18px 40px -28px rgba(25, 86, 9, .35);
+  --shadow-lift: 0 1px 2px rgba(3, 28, 4, .05), 0 26px 50px -26px rgba(25, 86, 9, .32);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-tap-highlight-color: transparent; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--noite);
+  background: var(--nevoa);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--display); margin: 0; letter-spacing: -0.02em; line-height: 1.15; }
+p { margin: 0; }
+a { color: var(--floresta); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--lima); color: var(--noite); }
+:focus-visible { outline: 2px solid var(--folha-simbolo); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Abertura da marca: nada rola por trás da animação */
+html.intro-lock, body.intro-lock { overflow: hidden; overscroll-behavior: none; }
+
+/* Fundo claro da Kliq: névoa + brilhos lima + grade sutil */
+.bg-kliq {
+  background-color: var(--nevoa);
+  background-image:
+    radial-gradient(520px 520px at 0% 28%, rgba(178, 227, 42, .2), transparent 70%),
+    radial-gradient(760px 560px at 100% 0%, rgba(135, 197, 58, .18), transparent 70%),
+    linear-gradient(rgba(3, 28, 4, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(3, 28, 4, .035) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+  background-attachment: fixed;
+}
+
+/* ---------- Superfícies ---------- */
+.card {
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+.card-pad { padding: 24px; }
+@media (max-width: 640px) { .card-pad { padding: 18px; } }
+
+.panel-dark {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: var(--noite);
+  border-radius: var(--r-lg);
+  isolation: isolate;
+}
+.panel-dark::before {
+  content: '';
+  position: absolute; z-index: -1; right: -120px; top: -140px;
+  width: 420px; height: 420px; border-radius: 50%;
+  background: rgba(25, 86, 9, .5); filter: blur(90px);
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--floresta);
+}
+.eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--folha); }
+
+.muted { color: var(--ardosia); }
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background .2s, border-color .2s, color .2s, transform .2s, box-shadow .2s;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--floresta); color: #fff; box-shadow: 0 14px 30px -14px rgba(25, 86, 9, .6); padding: 0 6px 0 20px; justify-content: space-between; }
+.btn-primary:not(:disabled):hover { background: var(--noite); }
+.btn-primary .btn-dot { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--lima); color: var(--noite); }
+.btn-primary.plain { padding: 0 22px; justify-content: center; }
+.btn-lima { background: var(--lima); color: var(--noite); box-shadow: 0 0 0 1px rgba(178, 227, 42, .35), 0 12px 40px -12px rgba(178, 227, 42, .45); }
+.btn-lima:not(:disabled):hover { background: #c3ee45; }
+.btn-secondary { background: #fff; border-color: var(--borda-forte); color: var(--noite); }
+.btn-secondary:not(:disabled):hover { border-color: var(--floresta); color: var(--floresta); }
+.btn-ghost { background: transparent; color: var(--ardosia); }
+.btn-ghost:not(:disabled):hover { color: var(--noite); background: rgba(3, 28, 4, .05); }
+.btn-danger { background: #fff; border-color: #f1c9bb; color: #a63b1a; }
+.btn-danger:not(:disabled):hover { background: var(--neg-bg); }
+.btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--borda-forte); background: #fff; color: var(--ardosia);
+  transition: border-color .2s, color .2s, background .2s;
+}
+.icon-btn:not(:disabled):hover { border-color: var(--floresta); color: var(--floresta); }
+.icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.icon-btn.sm { width: 34px; height: 34px; }
+
+/* ---------- Campos ---------- */
+.field-label { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ardosia); }
+.field {
+  width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--r-sm);
+  border: 1px solid var(--borda-forte); background: #fff; color: var(--noite);
+  font-size: 15px; font-weight: 400; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+textarea.field { padding: 12px 16px; min-height: 96px; resize: vertical; line-height: 1.5; }
+.field::placeholder { color: var(--salvia); }
+.field:focus { border-color: var(--floresta); box-shadow: 0 0 0 3px rgba(178, 227, 42, .35); }
+.field.invalid { border-color: #c8502b; box-shadow: 0 0 0 3px rgba(200, 80, 43, .14); }
+select.field { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23435559' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+
+.on-dark .field-label { color: var(--salvia-clara); }
+.on-dark .field { background: var(--noite-2); border-color: var(--borda-escura); color: #fff; }
+.on-dark .field:focus { border-color: var(--lima); box-shadow: 0 0 0 3px rgba(178, 227, 42, .2); }
+.on-dark a { color: var(--lima); }
+.on-dark a:hover { color: #fff; }
+
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-sm); background: #fbeae6; color: #8a2f12; font-size: 14px; }
+.on-dark .alert { background: rgba(212, 87, 47, .16); color: #ffc9b6; }
+
+/* ---------- Chips e badges ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+  background: var(--broto); color: var(--floresta);
+}
+.badge.nps { background: var(--noite); color: var(--lima); }
+.badge.csat { background: #e4f3cf; color: var(--floresta); }
+.badge.off { background: #eef1ef; color: var(--ardosia); }
+.badge.pos { background: #e6f1df; color: var(--pos); }
+.badge.neu { background: #edf1f0; color: var(--ardosia); }
+.badge.neg { background: var(--neg-bg); color: var(--neg-ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+.segmented {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--borda);
+}
+.segmented button {
+  min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ardosia);
+  font-size: 13px; font-weight: 600; transition: background .2s, color .2s;
+}
+.segmented button:hover { color: var(--noite); }
+.segmented button[aria-pressed='true'] { background: var(--noite); color: var(--lima); }
+
+/* Interruptor */
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 500; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 42px; height: 24px; border-radius: 999px; background: var(--borda-forte); position: relative; transition: background .2s; flex-shrink: 0; }
+.switch .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .25s var(--ease-out); }
+.switch input:checked + .track { background: var(--floresta); }
+.switch input:checked + .track::after { transform: translateX(18px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--folha-simbolo); outline-offset: 2px; }
+
+/* ---------- Página ---------- */
+.page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+@media (max-width: 640px) { .page { padding: 20px 16px 56px; } }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.page-head h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; letter-spacing: -0.03em; }
+.page-head p { color: var(--ardosia); margin-top: 6px; max-width: 560px; }
+
+.empty {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 48px 24px; color: var(--ardosia);
+}
+
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.skeleton { border-radius: var(--r-md); background: linear-gradient(90deg, #eef2ee 0%, #f7f9f6 50%, #eef2ee 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Aviso rápido (toast) */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 90; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px;
+  background: var(--noite); color: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 20px 40px -18px rgba(3, 28, 4, .6);
+  animation: toast-in .35s var(--ease-out) both;
+}
+.toast .dot { background: var(--lima); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- Entradas (padrão Kliq: fade + subida curta, em sequência) ---------- */
+@keyframes enter-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes enter-right { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes enter-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+
+.enter > * { animation: enter-up .7s var(--ease-out) both; }
+.enter > *:nth-child(2) { animation-delay: .07s; }
+.enter > *:nth-child(3) { animation-delay: .14s; }
+.enter > *:nth-child(4) { animation-delay: .21s; }
+.enter > *:nth-child(5) { animation-delay: .28s; }
+.enter > *:nth-child(n+6) { animation-delay: .34s; }
+
+.stagger > * { animation: enter-up .65s var(--ease-out) both; }
+.stagger > *:nth-child(1) { animation-delay: .05s; }
+.stagger > *:nth-child(2) { animation-delay: .11s; }
+.stagger > *:nth-child(3) { animation-delay: .17s; }
+.stagger > *:nth-child(4) { animation-delay: .23s; }
+.stagger > *:nth-child(5) { animation-delay: .29s; }
+.stagger > *:nth-child(6) { animation-delay: .35s; }
+.stagger > *:nth-child(n+7) { animation-delay: .41s; }
+
+/* Enquanto a abertura da marca está na tela, as entradas esperam */
+.intro-on .enter > *, .intro-on .stagger > * { animation-play-state: paused; }
+
+.enter-right { animation: enter-right .8s var(--ease-out) .2s both; }
+.enter-down { animation: enter-down .6s var(--ease-out) both; }
+
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.float-y { animation: float-y 6s ease-in-out infinite; }
+.float-y-slow { animation: float-y 8s ease-in-out infinite; }
+
+/* Movimento reduzido: como no site da Kliq, a abertura e as entradas (curtas, sem loop) ficam;
+   só os movimentos infinitos param. */
+@media (prefers-reduced-motion: reduce) {
+  .float-y, .float-y-slow, .skeleton { animation: none; }
+}
+
+/* Modal */
+dialog.modal {
+  border: 0; padding: 0; border-radius: var(--r-lg); max-width: min(480px, calc(100vw - 32px)); width: 100%;
+  box-shadow: 0 40px 80px -30px rgba(3, 28, 4, .5); color: var(--noite);
+}
+dialog.modal::backdrop { background: rgba(3, 28, 4, .45); backdrop-filter: blur(3px); }
+dialog.modal[open] { animation: modal-pop .22s var(--ease-out) both; }
+@keyframes modal-pop { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }

@@ -1,0 +1,126 @@
+<div class="page enter">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'Pesquisas' | t }}</span>
+      <h1>{{ 'Modelos' | t }}</h1>
+      <p>{{ 'Os formulários que seus clientes respondem. Crie, compartilhe e acompanhe cada um.' | t }}</p>
+    </div>
+    <a routerLink="/modelos/novo" class="btn btn-primary">
+      {{ 'Novo modelo' | t }}
+      <span class="btn-dot"><app-icon name="plus" [size]="16" [stroke]="2.5" /></span>
+    </a>
+  </div>
+
+  @if (error()) {
+    <p class="alert" role="alert"><app-icon name="alert" />{{ error()! | t }}</p>
+  } @else if (items() === null) {
+    <div class="grid">
+      @for (i of [1, 2, 3]; track i) { <div class="skeleton" style="height: 250px"></div> }
+    </div>
+  } @else if (items()!.length === 0) {
+    <!-- Primeiro acesso: explica NPS e CSAT e já leva para a criação -->
+    <section class="welcome panel-dark">
+      <div class="w-text">
+        <span class="eyebrow light">{{ 'Comece por aqui' | t }}</span>
+        <h2>{{ 'Qual pesquisa você quer criar primeiro?' | t }}</h2>
+        <p>{{ 'Cada tipo mede uma coisa diferente. Escolha um modelo pronto e ajuste as perguntas do seu jeito.' | t }}</p>
+      </div>
+      <div class="w-cards stagger">
+        @for (k of kindList; track k) {
+          <button type="button" class="kind-card" (click)="create(k)">
+            <span class="kc-top">
+              <span class="kc-name">{{ kinds[k].name }}</span>
+              <span class="kc-long">{{ kinds[k].long }}</span>
+            </span>
+            <span class="kc-measures">{{ kinds[k].measures | t }}</span>
+            <span class="kc-meta"><app-icon name="sliders" [size]="14" /> {{ kinds[k].scale | t }}</span>
+            <span class="kc-cta">{{ 'Criar modelo' | t }} <app-icon name="arrow-right" [size]="16" /></span>
+          </button>
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="summary stagger">
+      <div class="sum"><span class="v">{{ i18n.num(totals().templates) }}</span><span class="l">{{ 'modelos' | t }}</span></div>
+      <div class="sum"><span class="v">{{ i18n.num(totals().active) }}</span><span class="l">{{ 'recebendo respostas' | t }}</span></div>
+      <div class="sum"><span class="v">{{ i18n.num(totals().responses) }}</span><span class="l">{{ 'respostas no total' | t }}</span></div>
+      <div class="segmented filter" role="group" [attr.aria-label]="'Filtrar por tipo' | t">
+        <button type="button" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">{{ 'Todos' | t }}</button>
+        <button type="button" [attr.aria-pressed]="filter() === 'nps'" (click)="filter.set('nps')">NPS</button>
+        <button type="button" [attr.aria-pressed]="filter() === 'csat'" (click)="filter.set('csat')">CSAT</button>
+      </div>
+    </div>
+
+    <div class="grid stagger">
+      @for (t of visible(); track t.id) {
+        <article class="card tpl" [class.paused]="!t.isActive">
+          <header class="tpl-head">
+            <span class="badge" [class]="'badge ' + t.kind">{{ kinds[t.kind].name }}</span>
+            <label class="switch" [title]="(t.isActive ? 'Pausar pesquisa' : 'Ativar pesquisa') | t">
+              <input type="checkbox" [checked]="t.isActive" (change)="toggle(t)" [attr.aria-label]="'Recebendo respostas' | t" />
+              <span class="track"></span>
+              <span class="st">{{ (t.isActive ? 'Ativa' : 'Pausada') | t }}</span>
+            </label>
+          </header>
+
+          <a [routerLink]="['/modelos', t.id]" class="tpl-title">
+            <h2>{{ t.title }}</h2>
+          </a>
+          <p class="tpl-meta">
+            {{ t.questionCount === 1 ? ('1 pergunta' | t) : ('{n} perguntas' | t: { n: t.questionCount }) }}
+            · {{ 'criado em {date}' | t: { date: i18n.date(t.createdAt) } }}
+          </p>
+
+          <div class="tpl-stats">
+            <div class="score" [class]="'score ' + scoreTone(t.kind, t.stats.score)">
+              <span class="v">{{ formatScore(t.kind, t.stats.score) }}</span>
+              <span class="l">{{ t.kind === 'nps' ? 'NPS' : 'CSAT' }}</span>
+            </div>
+            <div class="mini">
+              <span class="v">{{ i18n.num(t.stats.responses) }}</span>
+              <span class="l">{{ 'respostas' | t }}</span>
+            </div>
+            <div class="mini">
+              <span class="v">{{ t.stats.lastResponseAt ? i18n.relative(t.stats.lastResponseAt) : '—' }}</span>
+              <span class="l">{{ 'última resposta' | t }}</span>
+            </div>
+          </div>
+
+          @if (t.stats.responses > 0) {
+            <div class="split" [attr.aria-label]="'Distribuição das notas' | t">
+              <span class="pos" [style.width.%]="t.stats.positivePct"></span>
+              <span class="neu" [style.width.%]="100 - t.stats.positivePct - t.stats.negativePct"></span>
+              <span class="neg" [style.width.%]="t.stats.negativePct"></span>
+            </div>
+          }
+
+          <footer class="tpl-actions">
+            <a class="btn btn-secondary btn-sm" [routerLink]="['/modelos', t.id, 'compartilhar']"><app-icon name="share" [size]="15" /> {{ 'Compartilhar' | t }}</a>
+            <a class="btn btn-secondary btn-sm" routerLink="/relatorios" [queryParams]="{ modelo: t.id }"><app-icon name="chart" [size]="15" /> {{ 'Relatório' | t }}</a>
+            <span class="spacer"></span>
+            <a class="icon-btn sm" [routerLink]="['/modelos', t.id]" [title]="'Editar' | t" [attr.aria-label]="'Editar' | t"><app-icon name="edit" [size]="15" /></a>
+            <button type="button" class="icon-btn sm" (click)="duplicate(t)" [title]="'Duplicar' | t" [attr.aria-label]="'Duplicar' | t"><app-icon name="copy" [size]="15" /></button>
+            <button type="button" class="icon-btn sm del" (click)="askDelete(t)" [title]="'Excluir' | t" [attr.aria-label]="'Excluir' | t"><app-icon name="trash" [size]="15" /></button>
+          </footer>
+        </article>
+      }
+      <button type="button" class="card new-card" (click)="create(filter() === 'csat' ? 'csat' : 'nps')">
+        <span class="plus"><app-icon name="plus" [size]="22" [stroke]="2.5" /></span>
+        <span class="t">{{ 'Novo modelo' | t }}</span>
+        <span class="s">{{ 'NPS ou CSAT, até 10 perguntas' | t }}</span>
+      </button>
+    </div>
+  }
+</div>
+
+<dialog #confirm class="modal" (close)="toDelete.set(null)" aria-labelledby="del-title">
+  <div class="dlg">
+    <span class="dlg-ico"><app-icon name="trash" [size]="20" /></span>
+    <h2 id="del-title">{{ 'Excluir este modelo?' | t }}</h2>
+    <p>{{ '"{title}" e todas as {n} respostas dele serão apagados. Não dá para desfazer.' | t: { title: toDelete()?.title ?? '', n: toDelete()?.stats?.responses ?? 0 } }}</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-secondary" (click)="closeDelete()">{{ 'Cancelar' | t }}</button>
+      <button type="button" class="btn btn-danger" (click)="confirmDelete()">{{ 'Excluir' | t }}</button>
+    </div>
+  </div>
+</dialog>

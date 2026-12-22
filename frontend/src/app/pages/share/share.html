@@ -1,0 +1,103 @@
+<div class="page">
+  @if (error()) {
+    <p class="alert" role="alert"><app-icon name="alert" />{{ error()! | t }}</p>
+  } @else if (!template()) {
+    <div class="skeleton" style="height: 480px"></div>
+  } @else {
+    <div class="page-head enter">
+      <div>
+        <a routerLink="/modelos" class="back"><app-icon name="arrow-left" [size]="16" /> {{ 'Modelos' | t }}</a>
+        <h1>{{ 'Compartilhar pesquisa' | t }}</h1>
+        <p>{{ 'Envie o link pelo canal que preferir ou imprima o QR code. Cada resposta cai direto nos relatórios.' | t }}</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary" [routerLink]="['/modelos', template()!.id]"><app-icon name="edit" [size]="16" /> {{ 'Editar' | t }}</a>
+        <a class="btn btn-secondary" routerLink="/relatorios" [queryParams]="{ modelo: template()!.id }"><app-icon name="chart" [size]="16" /> {{ 'Ver relatório' | t }}</a>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- QR code -->
+      <section class="panel-dark qr-panel enter">
+        <div class="qr-head">
+          <span class="badge" [class]="'badge ' + template()!.kind">{{ kinds[template()!.kind].name }}</span>
+          <h2>{{ template()!.title }}</h2>
+          <label class="switch status">
+            <input type="checkbox" [checked]="template()!.isActive" (change)="toggleActive()" />
+            <span class="track"></span>
+            {{ (template()!.isActive ? 'Recebendo respostas' : 'Pesquisa pausada') | t }}
+          </label>
+        </div>
+
+        <div class="qr-card">
+          @if (qr()) {
+            <img [src]="qr()" [alt]="'QR code da pesquisa {title}' | t: { title: template()!.title }" width="260" height="260" />
+          } @else {
+            <div class="skeleton" style="width: 260px; height: 260px"></div>
+          }
+          <span class="scan"><app-icon name="qr" [size]="14" /> {{ 'Aponte a câmera do celular' | t }}</span>
+        </div>
+
+        <div class="qr-actions">
+          <div class="segmented dark" role="group" [attr.aria-label]="'Cor do QR code' | t">
+            <button type="button" [attr.aria-pressed]="qrColor() === 'dark'" (click)="qrColor.set('dark')">{{ 'Noite' | t }}</button>
+            <button type="button" [attr.aria-pressed]="qrColor() === 'green'" (click)="qrColor.set('green')">{{ 'Floresta' | t }}</button>
+          </div>
+          <button type="button" class="btn btn-lima" (click)="downloadQr()" [disabled]="!qr()">
+            <app-icon name="download" [size]="16" /> {{ 'Baixar PNG' | t }}
+          </button>
+        </div>
+        <p class="qr-tip">{{ 'Dica: coloque o QR code no balcão, na mesa, na nota fiscal ou na embalagem do pedido.' | t }}</p>
+      </section>
+
+      <div class="col enter">
+        <!-- Link -->
+        <section class="card card-pad block">
+          <h2><app-icon name="link" [size]="18" /> {{ 'Link da pesquisa' | t }}</h2>
+          <div class="link-row">
+            <input class="field mono" [value]="baseUrl()" readonly [attr.aria-label]="'Link da pesquisa' | t" (focus)="$any($event.target).select()" />
+            <button type="button" class="btn btn-primary plain" (click)="copy(baseUrl())"><app-icon name="copy" [size]="16" /> {{ 'Copiar' | t }}</button>
+          </div>
+          <a [href]="baseUrl()" target="_blank" rel="noopener" class="open"><app-icon name="external" [size]="14" /> {{ 'Abrir a pesquisa numa nova aba' | t }}</a>
+        </section>
+
+        <!-- Mensagem e canais -->
+        <section class="card card-pad block">
+          <h2><app-icon name="send" [size]="18" /> {{ 'Enviar para o cliente' | t }}</h2>
+          <label class="field-label">
+            {{ 'Mensagem' | t }}
+            <textarea class="field" rows="3" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea>
+            <span class="hint">{{ 'Use {link} onde o link deve aparecer.' | t: { link: '{link}' } }}</span>
+          </label>
+
+          <div class="channels">
+            <a class="channel wa" [href]="whatsappUrl()" target="_blank" rel="noopener">
+              <span class="ch-ico"><app-icon name="whatsapp" [size]="20" /></span>
+              <span class="ch-txt"><strong>WhatsApp</strong><small>{{ 'Escolha o contato no app' | t }}</small></span>
+              <app-icon name="arrow-right" [size]="16" class="ch-go" />
+            </a>
+            <a class="channel mail" [href]="mailUrl()">
+              <span class="ch-ico"><app-icon name="mail" [size]="20" /></span>
+              <span class="ch-txt"><strong>{{ 'E-mail' | t }}</strong><small>{{ 'Abre seu app de e-mail' | t }}</small></span>
+              <app-icon name="arrow-right" [size]="16" class="ch-go" />
+            </a>
+            <button type="button" class="channel other" (click)="copy(composed('link'), 'Mensagem copiada')">
+              <span class="ch-ico"><app-icon name="message" [size]="20" /></span>
+              <span class="ch-txt"><strong>{{ 'Outros canais' | t }}</strong><small>{{ 'Copia a mensagem com o link (SMS, Instagram, Telegram…)' | t }}</small></span>
+              <app-icon name="copy" [size]="16" class="ch-go" />
+            </button>
+          </div>
+        </section>
+
+        <section class="card card-pad how">
+          <h2>{{ 'Como funciona' | t }}</h2>
+          <ol>
+            <li><span class="n">1</span>{{ 'O cliente abre o link ou lê o QR code.' | t }}</li>
+            <li><span class="n">2</span>{{ 'Informa nome e e-mail e responde as perguntas.' | t }}</li>
+            <li><span class="n">3</span>{{ 'A resposta aparece na hora nos relatórios, com o canal de origem.' | t }}</li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  }
+</div>

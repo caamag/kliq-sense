@@ -1,0 +1,129 @@
+<div class="survey-page bg-kliq">
+  <header class="bar enter-down">
+    <span class="company">{{ survey()?.company }}</span>
+    <app-language-switcher />
+  </header>
+
+  @if (state() === 'form') {
+    <div class="progress" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progresso' | t">
+      <span [style.width.%]="progress()"></span>
+    </div>
+  }
+
+  <main class="wrap">
+    @switch (state()) {
+      @case ('loading') {
+        <div class="sheet"><div class="skeleton" style="height: 420px"></div></div>
+      }
+
+      @case ('form') {
+        <form class="sheet enter" (ngSubmit)="submit()" novalidate>
+          <div class="intro">
+            <span class="badge" [class]="'badge ' + survey()!.kind">{{ 'Pesquisa de satisfação' | t }}</span>
+            <h1>{{ survey()!.title }}</h1>
+            @if (survey()!.description) { <p>{{ survey()!.description }}</p> }
+          </div>
+
+          <fieldset class="who">
+            <legend>{{ 'Sobre você' | t }}</legend>
+            <div class="who-grid">
+              <label class="field-label">
+                {{ 'Nome' | t }}
+                <input class="field" name="name" autocomplete="name" [class.invalid]="nameInvalid()" [ngModel]="name()" (ngModelChange)="name.set($event)" required />
+              </label>
+              <label class="field-label">
+                {{ 'E-mail' | t }}
+                <input class="field" type="email" name="email" autocomplete="email" [class.invalid]="emailInvalid()" [ngModel]="email()" (ngModelChange)="email.set($event)" required />
+              </label>
+            </div>
+          </fieldset>
+
+          @for (q of survey()!.questions; track q.id; let i = $index) {
+            <div class="q" [class.missing]="missing(q.id, q.required)" [class.primary]="q.isPrimary">
+              <p class="q-text" [id]="'q-' + q.id">
+                <span class="n">{{ i + 1 }}</span>
+                <span>{{ q.text }} @if (q.required) { <span class="req" [attr.aria-label]="'obrigatória' | t">*</span> }</span>
+              </p>
+              @switch (q.type) {
+                @case ('scale') {
+                  <app-scale-input [min]="q.scaleMin ?? 1" [max]="q.scaleMax ?? 5" [icon]="survey()!.scaleIcon" [kind]="survey()!.kind"
+                    [label]="q.text" [value]="num(q.id)" (valueChange)="set(q.id, $event)" />
+                }
+                @case ('boolean') {
+                  <div class="yn" role="radiogroup" [attr.aria-labelledby]="'q-' + q.id">
+                    <button type="button" role="radio" [attr.aria-checked]="answers()[q.id] === true" (click)="set(q.id, true)">
+                      <app-icon name="check" [size]="18" /> {{ 'Sim' | t }}
+                    </button>
+                    <button type="button" role="radio" [attr.aria-checked]="answers()[q.id] === false" (click)="set(q.id, false)">
+                      <app-icon name="x" [size]="18" /> {{ 'Não' | t }}
+                    </button>
+                  </div>
+                }
+                @default {
+                  <textarea class="field" rows="3" maxlength="2000" [name]="'q-' + q.id" [attr.aria-labelledby]="'q-' + q.id"
+                    [placeholder]="'Escreva sua resposta…' | t" [ngModel]="answers()[q.id] ?? ''" (ngModelChange)="set(q.id, $event)"></textarea>
+                }
+              }
+              @if (missing(q.id, q.required)) { <p class="err">{{ 'Responda esta pergunta.' | t }}</p> }
+            </div>
+          }
+
+          @if (error()) {
+            <p class="alert" role="alert"><app-icon name="alert" [size]="18" />{{ error()! | t }}</p>
+          }
+
+          <div class="send">
+            <p class="privacy">{{ 'Seus dados são usados só por {company} para melhorar o atendimento.' | t: { company: survey()!.company } }}</p>
+            <button type="submit" class="btn btn-primary" [disabled]="sending()">
+              {{ (sending() ? 'Enviando…' : 'Enviar respostas') | t }}
+              <span class="btn-dot">
+                @if (sending()) { <span class="spinner"></span> } @else { <app-icon name="send" [size]="15" /> }
+              </span>
+            </button>
+          </div>
+        </form>
+      }
+
+      @case ('done') {
+        <div class="sheet done enter">
+          <div class="burst" aria-hidden="true">
+            <span class="ring"></span>
+            <span class="check"><app-icon name="check" [size]="40" [stroke]="3" /></span>
+          </div>
+          <span class="clique">{{ 'clique!' | t }}</span>
+          <h1>{{ 'Resposta enviada' | t }}</h1>
+          <p>{{ thanks() || ('Obrigado por compartilhar sua opinião.' | t) }}</p>
+        </div>
+      }
+
+      @case ('closed') {
+        <div class="sheet state enter">
+          <span class="state-ico"><app-icon name="clock" [size]="26" /></span>
+          <h1>{{ 'Esta pesquisa foi encerrada' | t }}</h1>
+          <p>{{ 'Ela não está mais recebendo respostas. Obrigado pelo interesse!' | t }}</p>
+        </div>
+      }
+
+      @case ('missing') {
+        <div class="sheet state enter">
+          <span class="state-ico"><app-icon name="alert" [size]="26" /></span>
+          <h1>{{ 'Pesquisa não encontrada' | t }}</h1>
+          <p>{{ 'Confira se o link está completo ou peça um novo para a empresa.' | t }}</p>
+        </div>
+      }
+
+      @default {
+        <div class="sheet state enter">
+          <span class="state-ico"><app-icon name="alert" [size]="26" /></span>
+          <h1>{{ 'Não foi possível carregar a pesquisa' | t }}</h1>
+          <p>{{ 'Verifique sua conexão e tente de novo.' | t }}</p>
+        </div>
+      }
+    }
+
+    <footer class="powered">
+      <span>{{ 'Pesquisa feita com' | t }}</span>
+      <app-logo [height]="18" />
+    </footer>
+  </main>
+</div>

@@ -1,0 +1,81 @@
+<main class="auth">
+  <div class="blobs" aria-hidden="true">
+    <span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span>
+  </div>
+
+  <div class="card-split">
+    <!-- Lado claro com a ilustração -->
+    <section class="light bg-kliq">
+      <app-logo class="enter-down" [height]="38" />
+
+      <div class="art" aria-hidden="true">
+        <span class="bubble big"></span>
+        <span class="bubble mid"></span>
+        <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+
+        <svg viewBox="0 0 100 100" class="symbol">
+          @for (p of pieces; track $index) {
+            <g class="snap" [style.--tx.px]="p.tx" [style.--ty.px]="p.ty" [style.animation-delay]="p.d">
+              <line [attr.x1]="p.a[0]" [attr.y1]="p.a[1]" [attr.x2]="p.b[0]" [attr.y2]="p.b[1]" [attr.stroke]="p.c" stroke-width="15" stroke-linecap="round" />
+              <circle [attr.cx]="p.a[0]" [attr.cy]="p.a[1]" r="12" [attr.fill]="p.c" />
+              <circle [attr.cx]="p.b[0]" [attr.cy]="p.b[1]" r="12" [attr.fill]="p.c" />
+            </g>
+          }
+          <circle class="core" cx="50" cy="50" r="12" fill="#031C04" />
+        </svg>
+
+        <!-- Cartões flutuando: uma nota NPS, uma avaliação e o clique da opinião -->
+        <div class="float nps float-y">
+          <span class="ico"><app-icon name="gauge" [size]="16" /></span>
+          <span class="txt">
+            <span class="k">NPS</span>
+            <span class="v">+62</span>
+          </span>
+          <span class="trend"><app-icon name="trending-up" [size]="13" /> 8</span>
+        </div>
+
+        <div class="float rating float-y-slow">
+          <span class="lbl">{{ 'Atendimento' | t }}</span>
+          <span class="stars">
+            @for (s of [1, 2, 3, 4, 5]; track s) {
+              <svg viewBox="0 0 24 24" [class.half]="s === 5"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9Z" /></svg>
+            }
+          </span>
+        </div>
+
+        <div class="float bars float-y" style="animation-delay: -3s">
+          <span class="lbl"><app-icon name="chart" [size]="13" /> {{ 'Satisfação' | t }}</span>
+          <span class="cols">
+            @for (h of bars; track $index) {
+              <span [style.height.%]="h" [style.opacity]="0.4 + $index * 0.12"></span>
+            }
+          </span>
+        </div>
+
+        <div class="float pill float-y-slow" style="animation-delay: -2s">
+          <span class="ok"><app-icon name="check" [size]="14" [stroke]="3" /></span>
+          {{ 'Clique! Opinião registrada' | t }}
+        </div>
+      </div>
+
+      <div class="pitch">
+        <p class="h">{{ 'Opiniões que fazem' | t }} <span>{{ 'sentido' | t }}</span>.</p>
+        <p class="s">{{ 'Crie pesquisas NPS e CSAT, compartilhe por link ou QR code e acompanhe a satisfação dos seus clientes.' | t }}</p>
+      </div>
+    </section>
+
+    <!-- Lado escuro com o formulário -->
+    <section class="dark on-dark">
+      <svg aria-hidden="true" class="curve" viewBox="0 0 110 640" preserveAspectRatio="none">
+        <path d="M80 0C22 92 88 170 64 270C38 380 110 430 82 530C68 580 36 610 44 640H110V0Z" fill="#1D302C" />
+      </svg>
+      <app-language-switcher tone="dark" class="enter-right lang" />
+      <div class="enter-right head">
+        <h1>{{ title() }}</h1>
+        <p>{{ subtitle() }}</p>
+      </div>
+      <div class="enter-right"><ng-content /></div>
+      <p class="foot"><ng-content select="[foot]" /></p>
+    </section>
+  </div>
+</main>

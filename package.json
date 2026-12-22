@@ -1,0 +1,16 @@
+{
+  "name": "kliq-sense",
+  "private": true,
+  "description": "Kliq Sense: pesquisas NPS e CSAT. Monorepo com frontend Angular e API Flask.",
+  "scripts": {
+    "setup": "npm --prefix frontend install && cd backend && python -m venv .venv && .venv\\Scripts\\pip install -r requirements.txt",
+    "api": "cd backend && .venv\\Scripts\\python wsgi.py",
+    "web": "npm --prefix frontend start",
+    "db:upgrade": "cd backend && .venv\\Scripts\\flask --app wsgi db upgrade",
+    "db:seed": "cd backend && .venv\\Scripts\\flask --app wsgi seed-demo",
+    "test": "npm run test:api && npm run test:web",
+    "build": "npm --prefix frontend run build",
+    "test:api": "cd backend && .venv\\Scripts\\python -m pytest -q --cov --cov-report=term-missing",
+    "test:web": "npm --prefix frontend run test:ci"
+  }
+}

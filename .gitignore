@@ -1,0 +1,24 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Segredos
+.env
+!.env.example
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Editor e Claude
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+
+# Cobertura de testes
+backend/.coverage
+backend/htmlcov/
+frontend/coverage/
