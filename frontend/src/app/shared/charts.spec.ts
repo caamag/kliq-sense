@@ -5,14 +5,40 @@ import { mount } from '../testing/mount';
 const pts = (values: (number | null)[]) => values.map((v, i) => ({ label: `D${i}`, value: v, tip: `tip ${i}` }));
 
 describe('LineChart', () => {
-  it('leaves gaps where a period has no answers', () => {
-    const { cmp, el } = mount(LineChart, { points: pts([10, 20, null, 40, 50]), min: -100, max: 100 });
-    expect(cmp.path().match(/M/g)?.length).toBe(2);
+  it('draws one continuous line, skipping empty periods', () => {
+    const { cmp, el } = mount(LineChart, { points: pts([-60, 20, null, 40, 50]), min: -100, max: 100 });
+    expect(cmp.path().match(/M/g)?.length).toBe(1);
     expect(cmp.dots().length).toBe(4);
+    expect(cmp.dots().at(-1)?.last).toBe(true);
+    expect(el.querySelectorAll('.pt.last').length).toBe(1);
     expect(cmp.area()).toMatch(/Z$/);
+    expect(cmp.domain()).toEqual([-100, 100]);
     expect(cmp.ticks()).toEqual([-100, -50, 0, 50, 100]);
     expect(el.querySelector('.grid.zero')).not.toBeNull();
     expect(cmp.xLabels().at(-1)?.label).toBe('D4');
+  });
+
+  it('fits the axis to the data and draws per-period dots', () => {
+    const points = [
+      { label: 'a', value: 40, raw: 40, tip: '' },
+      { label: 'b', value: 45, raw: 50, tip: '' },
+      { label: 'c', value: 44, raw: null, tip: '' },
+    ];
+    const { cmp, el } = mount(LineChart, { points, min: -100, max: 100 });
+    const [lo, hi] = cmp.domain();
+    expect(hi - lo).toBeGreaterThanOrEqual(50);
+    expect(lo).toBeLessThanOrEqual(40);
+    expect(hi).toBeGreaterThanOrEqual(50);
+    expect(cmp.rawDots().length).toBe(2);
+    expect(el.querySelectorAll('.raw').length).toBe(2);
+    expect(el.querySelector('.grid.zero')).toBeNull();
+  });
+
+  it('keeps the full scale when there is no data and clamps to its edges', () => {
+    expect(mount(LineChart, { points: pts([null, null]), min: 0, max: 100 }).cmp.domain()).toEqual([0, 100]);
+    const { cmp } = mount(LineChart, { points: pts([99, 100]), min: 0, max: 100 });
+    expect(cmp.domain()[1]).toBe(100);
+    expect(cmp.domain()[1] - cmp.domain()[0]).toBeGreaterThanOrEqual(25);
   });
 
   it('shows a crosshair and tooltip on hover', () => {

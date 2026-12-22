@@ -22,7 +22,7 @@
 .intro h1 { font-size: clamp(28px, 5vw, 38px); font-weight: 600; letter-spacing: -0.03em; }
 .intro p { color: var(--ardosia); font-size: 16px; }
 
-.who { border: 1px solid var(--borda-forte); margin: 0; padding: 18px; border-radius: 20px; background: rgba(255, 255, 255, .55); }
+.who { border: 0; margin: 0; padding: 0; background: none; }
 .who legend { float: left; width: 100%; margin-bottom: 12px; font-family: var(--display); font-weight: 600; font-size: 15px; }
 .who-grid { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 

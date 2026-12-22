@@ -104,7 +104,6 @@ describe('ReportsPage', () => {
     expect(cmp.delta(7.5, 8.1, 1)).toEqual({ text: '−0,6', dir: 'down' });
     expect(cmp.delta(5, 5)).toEqual({ text: 'igual', dir: 'flat' });
     expect(cmp.delta(null, 5)).toBeNull();
-    expect(cmp.responsesDelta()).toEqual({ text: '+25%', dir: 'up' });
     expect(cmp.segments().map((s) => s.label)).toEqual(['Detratores', 'Neutros', 'Promotores']);
     expect(cmp.pictoLine()).toBe('De cada 10 clientes, 5 são promotores, 3 neutros e 2 detratores.');
     expect(cmp.score(-5)).toBe('-5');
@@ -114,8 +113,10 @@ describe('ReportsPage', () => {
 
   it('builds chart data', async () => {
     const { cmp } = await setup();
-    expect(cmp.evolution()[1].tip).toBe('Sem respostas');
-    expect(cmp.evolution()[0].tip).toBe('NPS +50 · 4 respostas');
+    expect(cmp.evolution()[1].tip).toBe('Acumulada: +50 · Sem respostas');
+    expect(cmp.evolution()[0].tip).toBe('Acumulada: +50 · Dia: +50 · 4 respostas');
+    expect(cmp.evolution().map((p) => [p.value, p.raw])).toEqual([[50, 50], [50, null], [30, 17]]);
+    expect(cmp.bucketName()).toBe('Dia');
     expect(cmp.volume().length).toBe(3);
     expect(cmp.histogram().map((h) => h.tone)).toEqual([...Array(7).fill('neg'), 'neu', 'neu', 'pos', 'pos']);
     expect(cmp.weekdays()[1].tip).toBe('1 resposta');
@@ -144,13 +145,19 @@ describe('ReportsPage', () => {
     expect(cmp.categoryName(null)).toBe('—');
   });
 
+  it('names weekly buckets', async () => {
+    const r = report();
+    const { cmp } = await setup({ rep: { ...r, period: { ...r.period, granularity: 'week' } } });
+    expect(cmp.bucketName()).toBe('Semana');
+  });
+
   it('uses CSAT labels and monthly buckets', async () => {
     const { cmp, fixture, el } = await setup({ rep: csatReport() });
     fixture.detectChanges();
     expect(cmp.kind()).toBe('csat');
     expect(cmp.segments()[0].label).toBe('Insatisfeitos');
     expect(cmp.histogram().map((h) => h.tone)).toEqual(['neg', 'neg', 'neu', 'pos', 'pos']);
-    expect(cmp.responsesDelta()).toEqual({ text: '0%', dir: 'flat' });
+    expect(cmp.bucketName()).toBe('Mês');
     expect(cmp.fmtScore(80)).toBe('80%');
     expect(cmp.evolution()[0].label).toMatch(/26/);
     expect(el.textContent).toContain('80%');
@@ -161,12 +168,12 @@ describe('ReportsPage', () => {
     const empty: Report = {
       ...r,
       summary: { ...r.summary, responses: 0, score: null, average: null, previousResponses: 0, previousScore: null, previousAverage: null },
-      evolution: [{ date: '2026-12-22', responses: 1, score: 10, average: 9 }],
+      evolution: [{ date: '2026-12-22', responses: 1, score: 10, average: 9, cumulative: null }],
       questions: r.questions.map((q) => ({ ...q, latest: q.latest ? [] : undefined })),
     };
     const { cmp, el } = await setup({ rep: empty });
     expect(cmp.pictoLine()).toBe('');
-    expect(cmp.responsesDelta()).toBeNull();
+    expect(cmp.evolution()[0].value).toBeNull();
     expect(cmp.evolution()[0].tip).toContain('1 resposta');
     expect(el.textContent).toContain('Nenhuma resposta neste período.');
   });

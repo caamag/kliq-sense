@@ -10,7 +10,7 @@
 .b5 { left: 18%; bottom: 12%; width: 112px; height: 112px; background: rgba(255, 255, 255, .03); }
 
 .card-split {
-  position: relative; display: grid; grid-template-columns: 1.1fr 1fr; width: 100%; max-width: 1100px; min-height: 640px;
+  position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: 100%; max-width: 1120px; min-height: 680px;
   overflow: hidden; border-radius: 32px; background: var(--musgo); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .6);
   animation: enter-up .7s var(--ease-out) both;
 }
@@ -26,7 +26,7 @@
   position: absolute; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--borda);
   border-radius: 16px; padding: 10px 14px; box-shadow: var(--shadow-lift); color: var(--noite);
 }
-.nps { left: -4px; top: 38%; }
+.nps { left: 0; top: 6%; }
 .nps .ico { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--noite); color: var(--lima); }
 .nps .txt { display: flex; flex-direction: column; line-height: 1.1; }
 .nps .k { font-size: 11px; font-weight: 600; color: var(--ardosia); letter-spacing: .08em; }
@@ -51,7 +51,7 @@
 
 @media (max-width: 1023px) {
   .card-split { grid-template-columns: 1fr; min-height: 0; }
-  .art { height: 260px; }
+  .art { max-width: 420px; }
   .pitch { display: none; }
   .curve { display: none; }
   .dark { margin-top: -28px; border-radius: 28px 28px 0 0; padding: 36px 48px 40px; }
@@ -60,8 +60,8 @@
   .auth { padding: 0; align-items: stretch; }
   .card-split { border-radius: 0; min-height: 100svh; grid-template-rows: auto 1fr; }
   .light { padding: 24px 24px 48px; }
-  .art { height: 210px; }
-  .float.bars, .float.pill { display: none; }
+  .art { max-width: 300px; }
+  .float { display: none; }
   .dark { padding: 32px 24px 40px; justify-content: flex-start; }
   .head h1 { font-size: 30px; }
 }

@@ -7,7 +7,11 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
  * Cores das categorias: --pos (verde) · --neu (cinza, ponto neutro) · --neg (laranja).
  */
 
-export interface LinePoint { label: string; value: number | null; tip: string }
+/** Passo "redondo" do eixo para no máximo 4 intervalos */
+export const tickUnit = (span: number) => [5, 10, 20, 25, 50].find((u) => span / u <= 4) ?? 50;
+
+/** value: linha principal (contínua). raw: valor de cada período, desenhado como ponto claro. */
+export interface LinePoint { label: string; value: number | null; raw?: number | null; tip: string }
 
 /** Linha da evolução da nota, com mira e dica no hover. */
 @Component({
@@ -17,13 +21,10 @@ export interface LinePoint { label: string; value: number | null; tip: string }
     <div class="wrap" (mouseleave)="hover.set(null)">
       <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none" class="svg" role="img" [attr.aria-label]="ariaLabel()">
         @for (t of ticks(); track t) {
-          <line [attr.x1]="PL" [attr.x2]="W - PR" [attr.y1]="y(t)" [attr.y2]="y(t)" class="grid" [class.zero]="t === 0 && min() < 0" />
+          <line [attr.x1]="PL" [attr.x2]="W - PR" [attr.y1]="y(t)" [attr.y2]="y(t)" class="grid" [class.zero]="t === 0 && domain()[0] < 0" />
         }
         @if (area()) { <path [attr.d]="area()" class="area" /> }
         <path [attr.d]="path()" class="line" />
-        @for (p of dots(); track $index) {
-          <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" class="pt" [class.on]="hover() === p.i" />
-        }
         @if (hover() !== null) {
           <line [attr.x1]="x(hover()!)" [attr.x2]="x(hover()!)" [attr.y1]="PT" [attr.y2]="H - PB" class="cross" />
         }
@@ -31,6 +32,15 @@ export interface LinePoint { label: string; value: number | null; tip: string }
           <rect [attr.x]="x(i) - step() / 2" [attr.y]="0" [attr.width]="step()" [attr.height]="H" fill="transparent" (mouseenter)="hover.set(i)" />
         }
       </svg>
+      <!-- Pontos em HTML para ficarem redondos (o SVG estica na horizontal) -->
+      <div class="marks" aria-hidden="true">
+        @for (p of rawDots(); track p.i) {
+          <span class="raw" [class.on]="hover() === p.i" [style.left.%]="(p.x / W) * 100" [style.top.%]="(p.y / H) * 100"></span>
+        }
+        @for (p of dots(); track p.i) {
+          <span class="pt" [class.on]="hover() === p.i" [class.last]="p.last" [style.left.%]="(p.x / W) * 100" [style.top.%]="(p.y / H) * 100"></span>
+        }
+      </div>
       <div class="yaxis" aria-hidden="true">
         @for (t of ticks(); track t) { <span [style.top.%]="(y(t) / H) * 100">{{ fmt()(t) }}</span> }
       </div>
@@ -50,10 +60,15 @@ export interface LinePoint { label: string; value: number | null; tip: string }
     .svg { width: 100%; height: 100%; overflow: visible; display: block; }
     .grid { stroke: #e7ece8; stroke-width: 1; vector-effect: non-scaling-stroke; }
     .grid.zero { stroke: #b9c4bf; stroke-dasharray: 4 4; }
-    .line { fill: none; stroke: var(--floresta); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-    .area { fill: rgba(135, 197, 58, .12); }
-    .pt { fill: #fff; stroke: var(--floresta); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .15s; }
-    .pt.on { opacity: 1; }
+    .line { fill: none; stroke: var(--floresta); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+    .area { fill: rgba(135, 197, 58, .16); }
+    .marks { position: absolute; left: 40px; right: 0; top: 0; bottom: 22px; pointer-events: none; }
+    .marks span { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); transition: transform .15s; }
+    .raw { width: 7px; height: 7px; background: var(--folha); opacity: .45; }
+    .raw.on { opacity: .9; transform: translate(-50%, -50%) scale(1.3); }
+    .pt { width: 10px; height: 10px; background: #fff; border: 2.5px solid var(--floresta); opacity: 0; }
+    .pt.on, .pt.last { opacity: 1; }
+    .pt.on { transform: translate(-50%, -50%) scale(1.2); }
     .cross { stroke: var(--salvia); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
     .yaxis { position: absolute; left: 0; top: 0; bottom: 22px; width: 34px; }
     .yaxis span { position: absolute; right: 0; transform: translateY(-50%); font-size: 11px; color: var(--salvia); }
@@ -81,10 +96,35 @@ export class LineChart {
   readonly PB = 8;
 
   readonly step = computed(() => (this.W - this.PL - this.PR) / Math.max(1, this.points().length - 1));
+
+  /**
+   * Faixa do eixo ajustada aos dados (com folga), dentro dos limites da escala.
+   * Assim a variação aparece, em vez de uma linha achatada entre −100 e +100.
+   */
+  readonly domain = computed<[number, number]>(() => {
+    const vals = this.points().flatMap((p) => [p.value, p.raw]).filter((v): v is number => v != null);
+    if (!vals.length) return [this.min(), this.max()];
+    const full = this.max() - this.min();
+    const pad = Math.max(full * 0.05, 5);
+    let lo = Math.max(this.min(), Math.min(...vals) - pad);
+    let hi = Math.min(this.max(), Math.max(...vals) + pad);
+    const minSpan = full * 0.25;
+    if (hi - lo < minSpan) {
+      const mid = (hi + lo) / 2;
+      lo = Math.max(this.min(), mid - minSpan / 2);
+      hi = Math.min(this.max(), lo + minSpan);
+      lo = Math.max(this.min(), hi - minSpan);
+    }
+    const unit = tickUnit(hi - lo);
+    return [Math.max(this.min(), Math.floor(lo / unit) * unit), Math.min(this.max(), Math.ceil(hi / unit) * unit)];
+  });
+
   readonly ticks = computed(() => {
-    const [lo, hi] = [this.min(), this.max()];
-    const n = 4;
-    return Array.from({ length: n + 1 }, (_, i) => Math.round(lo + ((hi - lo) * i) / n));
+    const [lo, hi] = this.domain();
+    const unit = tickUnit(hi - lo);
+    const out: number[] = [];
+    for (let t = lo; t <= hi + 0.001; t += unit) out.push(Math.round(t));
+    return out;
   });
 
   x(i: number) {
@@ -92,33 +132,30 @@ export class LineChart {
     return n <= 1 ? this.W / 2 : this.PL + i * this.step();
   }
   y(v: number) {
-    const [lo, hi] = [this.min(), this.max()];
+    const [lo, hi] = this.domain();
     return this.PT + (1 - (v - lo) / (hi - lo || 1)) * (this.H - this.PT - this.PB);
   }
 
-  readonly dots = computed(() =>
-    this.points().flatMap((p, i) => (p.value == null ? [] : [{ i, x: this.x(i), y: this.y(p.value) }])),
+  readonly dots = computed(() => {
+    const pts = this.points().flatMap((p, i) => (p.value == null ? [] : [{ i, x: this.x(i), y: this.y(p.value), last: false }]));
+    if (pts.length) pts[pts.length - 1].last = true;
+    return pts;
+  });
+
+  readonly rawDots = computed(() =>
+    this.points().flatMap((p, i) => (p.raw == null ? [] : [{ i, x: this.x(i), y: this.y(p.raw) }])),
   );
 
-  /** Períodos sem resposta ficam como lacuna na linha */
-  readonly path = computed(() => {
-    let d = '';
-    let pen = false;
-    this.points().forEach((p, i) => {
-      if (p.value == null) {
-        pen = false;
-        return;
-      }
-      d += `${pen ? 'L' : 'M'}${this.x(i).toFixed(1)} ${this.y(p.value).toFixed(1)} `;
-      pen = true;
-    });
-    return d.trim();
-  });
+  /** Linha contínua: períodos sem dado são pulados, sem quebrar o traço */
+  readonly path = computed(() =>
+    this.dots().map((p, k) => `${k ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '),
+  );
 
   readonly area = computed(() => {
     const pts = this.dots();
     if (pts.length < 2) return '';
-    const base = this.y(Math.max(this.min(), Math.min(0, this.max())));
+    const [lo, hi] = this.domain();
+    const base = this.y(Math.max(lo, Math.min(0, hi)));
     return `M${pts[0].x} ${base} ` + pts.map((p) => `L${p.x} ${p.y}`).join(' ') + ` L${pts[pts.length - 1].x} ${base} Z`;
   });
 

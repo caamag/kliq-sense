@@ -101,13 +101,11 @@
               <span class="k-ico"><app-icon name="users" [size]="18" /></span>
               <span class="k-label">{{ 'Respostas' | t }}</span>
               <span class="k-value">{{ i18n.num(s()!.responses) }}</span>
-              @if (responsesDelta(); as d) { <span class="delta" [class]="'delta ' + d.dir">{{ d.text }}</span> }
             </div>
             <div class="card kpi">
               <span class="k-ico"><app-icon name="gauge" [size]="18" /></span>
               <span class="k-label">{{ 'Nota média' | t }}</span>
               <span class="k-value">{{ i18n.num(s()!.average, 1) }}<small> / {{ kind() === 'nps' ? 10 : 5 }}</small></span>
-              @if (delta(s()!.average, s()!.previousAverage, 1); as d) { <span class="delta" [class]="'delta ' + d.dir">{{ d.text }}</span> }
             </div>
             <div class="card kpi">
               <span class="k-ico pos"><app-icon name="trending-up" [size]="18" /></span>
@@ -145,6 +143,10 @@
             </div>
           </header>
           @if (s()!.responses) {
+            <ul class="legend line-legend">
+              <li><span class="key-line"></span>{{ 'Nota acumulada no período' | t }}</li>
+              <li><span class="key-dot"></span>{{ ('Nota de cada ' + bucketName().toLowerCase()) | t }}</li>
+            </ul>
             <app-line-chart [points]="evolution()" [min]="kind() === 'nps' ? -100 : 0" [max]="100" [fmt]="fmtScore"
               [ariaLabel]="'Evolução da nota' | t" />
             <h3 class="sub">{{ 'Respostas por período' | t }}</h3>

@@ -101,13 +101,26 @@ describe('Shell', () => {
     expect(cmp.menuOpen()).toBe(false);
   });
 
-  it('logs out from the menu', () => {
-    const { el, fixture } = mount(Shell);
+  it('links to the company page and logs out from the menu', () => {
+    const { cmp, el, fixture } = mount(Shell);
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     el.querySelector<HTMLButtonElement>('.avatar-btn')!.click();
     fixture.detectChanges();
-    el.querySelector<HTMLButtonElement>('.menu-item')!.click();
+    const company = el.querySelector<HTMLAnchorElement>('a.menu-item')!;
+    expect(company.getAttribute('href')).toBe('/empresa');
+    company.click();
+    expect(cmp.menuOpen()).toBe(false);
+    cmp.menuOpen.set(true);
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('button.menu-item')!.click();
     expect(localStorage.getItem('kliq-sense.session')).toBeNull();
+  });
+
+  it('shows the side rail with labelled icons', () => {
+    const { el } = mount(Shell);
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('.side a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(expect.arrayContaining(['/modelos', '/relatorios', '/empresa', '/modelos/novo']));
+    expect(el.querySelector('.side')?.textContent).toContain('Novo modelo');
   });
 
   it('falls back to K without a name', () => {

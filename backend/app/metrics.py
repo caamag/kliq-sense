@@ -77,16 +77,28 @@ def bucket_range(start: date, end: date, granularity: str) -> list[date]:
 
 
 def evolution(kind: str, points: list[tuple[date, int]], start: date, end: date, granularity: str) -> list[dict]:
-    """Nota e volume de respostas por período (dia, semana ou mês)."""
+    """Nota e volume de respostas por período (dia, semana ou mês).
+
+    `cumulative` é a nota de todas as respostas do início do período até aquele ponto:
+    uma linha contínua, que termina igual à nota do período e não salta a cada resposta isolada.
+    """
     grouped: dict[date, list[int]] = {b: [] for b in bucket_range(start, end, granularity)}
     for d, score in points:
         b = bucket_start(d, granularity)
         if b in grouped:
             grouped[b].append(score)
     result = []
+    running: list[int] = []
     for b, scores in grouped.items():
         s = summarize(kind, scores)
-        result.append({"date": b.isoformat(), "responses": s["responses"], "score": s["score"], "average": s["average"]})
+        running.extend(scores)
+        result.append({
+            "date": b.isoformat(),
+            "responses": s["responses"],
+            "score": s["score"],
+            "average": s["average"],
+            "cumulative": summarize(kind, running)["score"],
+        })
     return result
 
 

@@ -343,4 +343,70 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
     en: 'This template already has responses: you can edit texts, but not add, remove or change question types. Duplicate the template to change its structure.',
     es: 'Esta plantilla ya tiene respuestas: puedes editar los textos, pero no agregar, quitar ni cambiar el tipo de las preguntas. Duplica la plantilla para cambiar su estructura.',
   },
+
+  // Menu lateral e cartões dos modelos
+  Empresa: { en: 'Company', es: 'Empresa' },
+  'Dados da empresa': { en: 'Company details', es: 'Datos de la empresa' },
+  'NPS geral': { en: 'Overall NPS', es: 'NPS general' },
+  'CSAT geral': { en: 'Overall CSAT', es: 'CSAT general' },
+  'Calculado com todas as respostas desde a criação': { en: 'Calculated from every response since it was created', es: 'Calculado con todas las respuestas desde su creación' },
+
+  // Página da empresa
+  Configurações: { en: 'Settings', es: 'Configuración' },
+  'Nome, descrição e logo aparecem para o cliente na página da pesquisa e no cartaz do QR code.': {
+    en: 'Name, description and logo are shown to customers on the survey page and on the QR code poster.',
+    es: 'El nombre, la descripción y el logo aparecen para el cliente en la página de la encuesta y en el cartel del código QR.',
+  },
+  Descrição: { en: 'Description', es: 'Descripción' },
+  'Ex.: Cafeteria e padaria artesanal desde 1998.': { en: 'E.g. Artisan coffee shop and bakery since 1998.', es: 'Ej.: Cafetería y panadería artesanal desde 1998.' },
+  '{n}/600 caracteres': { en: '{n}/600 characters', es: '{n}/600 caracteres' },
+  Logo: { en: 'Logo', es: 'Logo' },
+  'Origem da logo': { en: 'Logo source', es: 'Origen del logo' },
+  'Enviar arquivo': { en: 'Upload file', es: 'Subir archivo' },
+  'Usar link': { en: 'Use a link', es: 'Usar enlace' },
+  'Arraste a imagem aqui ou clique para escolher': { en: 'Drag the image here or click to choose', es: 'Arrastra la imagen aquí o haz clic para elegir' },
+  'PNG, JPG, SVG ou WebP, até 2 MB': { en: 'PNG, JPG, SVG or WebP, up to 2 MB', es: 'PNG, JPG, SVG o WebP, hasta 2 MB' },
+  'Link da logo': { en: 'Logo link', es: 'Enlace del logo' },
+  'O link é salvo junto com os outros dados.': { en: 'The link is saved along with the other details.', es: 'El enlace se guarda junto con los demás datos.' },
+  'Remover logo': { en: 'Remove logo', es: 'Quitar logo' },
+  'Como o cliente vê': { en: 'What customers see', es: 'Cómo lo ve el cliente' },
+  'Não foi possível carregar a imagem desse link.': { en: "Couldn't load the image from that link.", es: 'No fue posible cargar la imagen de ese enlace.' },
+  'Use uma imagem PNG, JPG, SVG ou WebP.': { en: 'Use a PNG, JPG, SVG or WebP image.', es: 'Usa una imagen PNG, JPG, SVG o WebP.' },
+  'A imagem passou de 2 MB.': { en: 'The image is larger than 2 MB.', es: 'La imagen supera los 2 MB.' },
+  'Preencha o nome da empresa.': { en: 'Enter the company name.', es: 'Completa el nombre de la empresa.' },
+  'Preencha o campo nome da empresa.': { en: 'Enter the company name.', es: 'Completa el nombre de la empresa.' },
+  'O link da logo precisa começar com http:// ou https://.': { en: 'The logo link must start with http:// or https://.', es: 'El enlace del logo debe empezar con http:// o https://.' },
+  'Escolha uma imagem.': { en: 'Choose an image.', es: 'Elige una imagen.' },
+  'Logo atualizada': { en: 'Logo updated', es: 'Logo actualizado' },
+  'Logo removida': { en: 'Logo removed', es: 'Logo quitado' },
+  'Dados da empresa salvos': { en: 'Company details saved', es: 'Datos de la empresa guardados' },
+
+  // Editor: arrastar perguntas
+  'Segure o puxador à esquerda e arraste para mudar a ordem. A pergunta principal fica fixa.': {
+    en: 'Hold the handle on the left and drag to reorder. The main question stays in place.',
+    es: 'Mantén presionado el asa de la izquierda y arrastra para cambiar el orden. La pregunta principal queda fija.',
+  },
+  'A pergunta principal não muda de posição': { en: 'The main question keeps its position', es: 'La pregunta principal no cambia de posición' },
+  'Pergunta {n}: arraste ou use as setas para mudar a ordem': { en: 'Question {n}: drag or use the arrow keys to reorder', es: 'Pregunta {n}: arrastra o usa las flechas para cambiar el orden' },
+
+  // Cartaz do QR code
+  'Sua opinião importa': { en: 'Your opinion matters', es: 'Tu opinión importa' },
+  'Conte como foi sua experiência. Leva menos de 1 minuto.': { en: 'Tell us about your experience. It takes less than a minute.', es: 'Cuéntanos cómo fue tu experiencia. Toma menos de 1 minuto.' },
+  'Baixar cartaz para imprimir': { en: 'Download printable poster', es: 'Descargar cartel para imprimir' },
+  'Baixar só o QR code (PNG)': { en: 'Download the QR code only (PNG)', es: 'Descargar solo el código QR (PNG)' },
+  'Não foi possível gerar o cartaz.': { en: "Couldn't create the poster.", es: 'No fue posible generar el cartel.' },
+  'O cartaz traz a logo e o nome da sua empresa, um convite para responder e o QR code. Cole no balcão, na mesa ou na vitrine.': {
+    en: "The poster shows your company's logo and name, an invitation to answer and the QR code. Put it on the counter, the table or the shop window.",
+    es: 'El cartel trae el logo y el nombre de tu empresa, una invitación a responder y el código QR. Pégalo en el mostrador, la mesa o la vidriera.',
+  },
+
+  // Relatórios: evolução
+  Acumulada: { en: 'Cumulative', es: 'Acumulada' },
+  Dia: { en: 'Day', es: 'Día' },
+  Semana: { en: 'Week', es: 'Semana' },
+  Mês: { en: 'Month', es: 'Mes' },
+  'Nota acumulada no período': { en: 'Cumulative score for the period', es: 'Nota acumulada del período' },
+  'Nota de cada dia': { en: 'Score for each day', es: 'Nota de cada día' },
+  'Nota de cada semana': { en: 'Score for each week', es: 'Nota de cada semana' },
+  'Nota de cada mês': { en: 'Score for each month', es: 'Nota de cada mes' },
 };

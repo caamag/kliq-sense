@@ -7,7 +7,7 @@ export type ApiMock = { [K in keyof Api]: ReturnType<typeof vi.fn> };
 export function apiMock(): ApiMock {
   const names: (keyof Api)[] = [
     'templates', 'template', 'createTemplate', 'updateTemplate', 'setActive', 'duplicate',
-    'deleteTemplate', 'report', 'exportCsv', 'survey', 'submit',
+    'deleteTemplate', 'report', 'exportCsv', 'survey', 'submit', 'company', 'updateCompany', 'uploadLogo', 'deleteLogo',
   ];
   return Object.fromEntries(names.map((n) => [n, vi.fn()])) as ApiMock;
 }

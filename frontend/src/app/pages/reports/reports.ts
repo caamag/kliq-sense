@@ -144,13 +144,6 @@ export class ReportsPage implements OnInit {
     return { text: `${d > 0 ? '+' : '−'}${this.i18n.num(Math.abs(d), digits)}`, dir: d > 0 ? 'up' : 'down' };
   }
 
-  readonly responsesDelta = computed(() => {
-    const s = this.s();
-    if (!s || !s.previousResponses) return null;
-    const pct = Math.round(((s.responses - s.previousResponses) / s.previousResponses) * 100);
-    return { text: `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}%`, dir: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat' };
-  });
-
   readonly segments = computed<Segment[]>(() => {
     const s = this.s();
     const l = this.labels();
@@ -180,16 +173,23 @@ export class ReportsPage implements OnInit {
     return this.i18n.date(date, { day: '2-digit', month: 'short' });
   }
 
+  /** Linha: nota acumulada no período. Pontos claros: nota de cada dia/semana/mês. */
   readonly evolution = computed<LinePoint[]>(() =>
-    (this.report()?.evolution ?? []).map((e) => ({
-      label: this.bucketLabel(e.date),
-      value: e.score,
-      tip:
+    (this.report()?.evolution ?? []).map((e) => {
+      const acc = e.cumulative == null ? '' : `${this.i18n.t('Acumulada')}: ${this.score(e.cumulative)}`;
+      const own =
         e.score == null
           ? this.i18n.t('Sem respostas')
-          : `${this.kind().toUpperCase()} ${this.score(e.score)} · ${this.i18n.t(e.responses === 1 ? '1 resposta' : '{n} respostas', { n: e.responses })}`,
-    })),
+          : `${this.i18n.t(this.bucketName())}: ${this.score(e.score)} · ${this.i18n.t(e.responses === 1 ? '1 resposta' : '{n} respostas', { n: e.responses })}`;
+      return { label: this.bucketLabel(e.date), value: e.cumulative, raw: e.score, tip: [acc, own].filter(Boolean).join(' · ') };
+    }),
   );
+
+  /** "Dia", "Semana" ou "Mês", conforme a granularidade do relatório */
+  bucketName(): string {
+    const g = this.report()?.period.granularity;
+    return g === 'month' ? 'Mês' : g === 'week' ? 'Semana' : 'Dia';
+  }
 
   readonly volume = computed<Bar[]>(() =>
     (this.report()?.evolution ?? []).map((e, i, arr) => {

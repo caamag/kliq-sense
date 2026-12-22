@@ -68,9 +68,9 @@ export function report(overrides: Partial<Report> = {}): Report {
       positivePct: 50, neutralPct: 30, negativePct: 20, previousScore: 10, previousResponses: 8, previousAverage: 7.5,
     },
     evolution: [
-      { date: '2026-12-20', responses: 4, score: 50, average: 8.5 },
-      { date: '2026-12-21', responses: 0, score: null, average: null },
-      { date: '2026-12-22', responses: 6, score: 17, average: 7.8 },
+      { date: '2026-12-20', responses: 4, score: 50, average: 8.5, cumulative: 50 },
+      { date: '2026-12-21', responses: 0, score: null, average: null, cumulative: 50 },
+      { date: '2026-12-22', responses: 6, score: 17, average: 7.8, cumulative: 30 },
     ],
     histogram: Array.from({ length: 11 }, (_, v) => ({ value: v, count: v >= 9 ? 2 : v === 0 ? 1 : 0 })),
     sources: [

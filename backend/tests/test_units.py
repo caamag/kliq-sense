@@ -67,7 +67,14 @@ def test_evolution_groups_and_ignores_out_of_range():
     out = evolution("nps", points, date(2026, 12, 1), date(2026, 12, 3), "day")
     assert [b["responses"] for b in out] == [2, 0, 1]
     assert [b["score"] for b in out] == [0, None, 100]
+    # Acumulada: 1 promotor e 1 detrator (0), segue em 0 no dia vazio, depois 2 promotores de 3 (33)
+    assert [b["cumulative"] for b in out] == [0, 0, 33]
     assert out[0]["date"] == "2026-12-01"
+
+
+def test_evolution_cumulative_starts_empty():
+    out = evolution("csat", [(date(2026, 12, 2), 5)], date(2026, 12, 1), date(2026, 12, 2), "day")
+    assert [b["cumulative"] for b in out] == [None, 100]
 
 
 def test_local_date_applies_offset():

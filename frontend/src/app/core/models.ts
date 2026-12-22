@@ -92,7 +92,7 @@ export interface Report {
   template: Omit<Template, 'questions'>;
   period: { from: string; to: string; granularity: 'day' | 'week' | 'month' };
   summary: Summary;
-  evolution: { date: string; responses: number; score: number | null; average: number | null }[];
+  evolution: { date: string; responses: number; score: number | null; average: number | null; cumulative: number | null }[];
   histogram: { value: number; count: number }[];
   sources: { source: Source; count: number }[];
   weekdays: { weekday: number; count: number }[];

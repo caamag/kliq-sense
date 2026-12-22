@@ -28,9 +28,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <ellipse cx="246" cy="374" rx="214" ry="15" fill="#031C04" fill-opacity=".08" />
 
       <!-- Relógio na parede -->
-      <circle cx="74" cy="70" r="27" fill="#FFFFFF" stroke="#1D302C" stroke-width="4" />
-      <path d="M74 70V55M74 70l11 5" stroke="#1D302C" stroke-width="3.5" stroke-linecap="round" fill="none" />
-      <circle cx="74" cy="70" r="3" fill="#87C53A" />
+      <circle cx="446" cy="50" r="25" fill="#FFFFFF" stroke="#1D302C" stroke-width="4" />
+      <path d="M446 50V36M446 50l10 5" stroke="#1D302C" stroke-width="3.5" stroke-linecap="round" fill="none" />
+      <circle cx="446" cy="50" r="3" fill="#87C53A" />
 
       <!-- Mesa, notebook com a nota subindo e caneca -->
       <rect x="252" y="270" width="196" height="14" rx="7" fill="#195609" />

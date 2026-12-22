@@ -35,6 +35,9 @@
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .legend.dark { color: #fff; }
 .legend b { font-weight: 700; }
+.line-legend { font-size: 12px; color: var(--ardosia); margin-bottom: -4px; }
+.key-line { width: 18px; height: 3px; border-radius: 2px; background: var(--floresta); }
+.key-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--folha); opacity: .6; }
 .muted-d { color: var(--salvia-clara); }
 .dot.pos { background: var(--pos); } .dot.neu { background: var(--neu); } .dot.neg { background: var(--neg); }
 .legend.dark .dot.pos { background: var(--pos-d); } .legend.dark .dot.neu { background: var(--neu-d); } .legend.dark .dot.neg { background: var(--neg-d); }
