@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { PublicSurvey, Question, Report, ScaleIcon, Source, Template, TemplateSummary, Kind } from './models';
+import { Company, PublicSurvey,Question, Report, ScaleIcon, Source, Template, TemplateSummary, Kind } from './models';
 
 export interface TemplateInput {
   kind?: Kind;
@@ -46,6 +46,21 @@ export class Api {
   }
   exportCsv(id: string) {
     return firstValueFrom(this.http.get(`/api/templates/${id}/responses.csv`, { responseType: 'blob' }));
+  }
+
+  company() {
+    return firstValueFrom(this.http.get<Company>('/api/company'));
+  }
+  updateCompany(body: { name: string; description: string; logoUrl?: string }) {
+    return firstValueFrom(this.http.put<Company>('/api/company', body));
+  }
+  uploadLogo(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    return firstValueFrom(this.http.post<Company>('/api/company/logo', form));
+  }
+  deleteLogo() {
+    return firstValueFrom(this.http.delete<Company>('/api/company/logo'));
   }
 
   survey(token: string) {

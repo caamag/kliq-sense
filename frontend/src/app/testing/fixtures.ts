@@ -5,7 +5,7 @@ import { PublicSurvey, Report, Session, Template, TemplateSummary } from '../cor
 export const SESSION: Session = {
   token: 'tok-123',
   user: { id: 'u1', name: 'Ana Souza', email: 'ana@empresa.com' },
-  company: { id: 'c1', name: 'Café Aurora' },
+  company: { id: 'c1', name: 'Café Aurora', description: '', logoUrl: null, logoSource: null },
 };
 
 export function template(overrides: Partial<Template> = {}): Template {
@@ -48,7 +48,7 @@ export function survey(overrides: Partial<PublicSurvey> = {}): PublicSurvey {
     thankYou: 'Valeu!',
     scaleIcon: 'stars',
     isActive: true,
-    company: 'Café Aurora',
+    company: { name: 'Café Aurora', description: 'Cafeteria artesanal', logoUrl: null },
     questions: [
       { id: 'q1', type: 'scale', text: 'Satisfação?', required: true, isPrimary: true, scaleMin: 1, scaleMax: 5 },
       { id: 'q2', type: 'boolean', text: 'Chegou completo?', required: true, isPrimary: false },

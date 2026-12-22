@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: 'modelos/:id', loadComponent: () => import('./pages/editor/editor').then((m) => m.EditorPage) },
       { path: 'modelos/:id/compartilhar', loadComponent: () => import('./pages/share/share').then((m) => m.SharePage) },
       { path: 'relatorios', loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsPage) },
+      { path: 'empresa', loadComponent: () => import('./pages/company/company').then((m) => m.CompanyPage) },
     ],
   },
   { path: '**', redirectTo: 'modelos' },

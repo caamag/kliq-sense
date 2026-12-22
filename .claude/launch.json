@@ -1,4 +1,4 @@
-{
+﻿{
   "version": "0.0.1",
   "configurations": [
     {
@@ -7,14 +7,6 @@
       "runtimeArgs": ["wsgi.py"],
       "cwd": "backend",
       "port": 5000
-    },
-    {
-      "name": "api-demo-sqlite",
-      "runtimeExecutable": "C:/Users/Caio/Desktop/Projetos/kliq-sense/backend/.venv/Scripts/python.exe",
-      "runtimeArgs": ["wsgi.py"],
-      "cwd": "backend",
-      "port": 5000,
-      "env": { "DATABASE_URL": "sqlite:///C:/Users/Caio/AppData/Local/Temp/claude/s/906839825800/scratchpad/kliq_sense_demo.db" }
     },
     {
       "name": "web",

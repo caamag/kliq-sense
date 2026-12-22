@@ -32,6 +32,12 @@ export class Auth {
     this.save(s);
   }
 
+  /** Atualiza os dados da empresa guardados na sessão (depois de salvar a página Empresa). */
+  setCompany(company: Company) {
+    const s = this.session();
+    if (s) this.save({ ...s, company });
+  }
+
   logout() {
     this.save(null);
     this.router.navigateByUrl('/entrar');

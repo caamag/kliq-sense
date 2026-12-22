@@ -98,14 +98,27 @@
             </p>
           }
 
-          <ol class="questions">
-            @for (q of questions(); track q.uid; let i = $index; let first = $first; let last = $last) {
-              <li class="q" [class.primary]="q.isPrimary">
-                <div class="q-side">
-                  <span class="q-num">{{ i + 1 }}</span>
-                  <button type="button" class="icon-btn sm" (click)="move(i, -1)" [disabled]="first" [attr.aria-label]="'Mover para cima' | t"><app-icon name="chevron-up" [size]="15" /></button>
-                  <button type="button" class="icon-btn sm" (click)="move(i, 1)" [disabled]="last" [attr.aria-label]="'Mover para baixo' | t"><app-icon name="chevron-down" [size]="15" /></button>
-                </div>
+          @if (questions().length > 2) {
+            <p class="drag-tip"><app-icon name="grip" [size]="14" /> {{ 'Segure o puxador à esquerda e arraste para mudar a ordem. A pergunta principal fica fixa.' | t }}</p>
+          }
+
+          <ol class="questions" cdkDropList [cdkDropListData]="questions()" (cdkDropListDropped)="drop($event)"
+            [cdkDropListSortPredicate]="canDropAt" cdkDropListLockAxis="y">
+            @for (q of questions(); track q.uid; let i = $index) {
+              <li class="q" [class.primary]="q.isPrimary" cdkDrag [cdkDragDisabled]="q.isPrimary" cdkDragPreviewContainer="parent">
+                <div class="q-placeholder" *cdkDragPlaceholder></div>
+                @if (q.isPrimary) {
+                  <div class="q-side fixed" [title]="'A pergunta principal não muda de posição' | t">
+                    <span class="q-num">{{ i + 1 }}</span>
+                    <app-icon name="lock" [size]="14" class="q-lock" />
+                  </div>
+                } @else {
+                  <button type="button" class="q-side q-handle" cdkDragHandle (keydown)="onHandleKey($event, i)"
+                    [attr.aria-label]="'Pergunta {n}: arraste ou use as setas para mudar a ordem' | t: { n: i + 1 }">
+                    <span class="q-num">{{ i + 1 }}</span>
+                    <app-icon name="grip" [size]="18" class="q-grip" />
+                  </button>
+                }
                 <div class="q-main">
                   <div class="q-top">
                     @if (q.isPrimary) {

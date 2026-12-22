@@ -9,22 +9,9 @@
       <app-logo class="enter-down" [height]="38" />
 
       <div class="art" aria-hidden="true">
-        <span class="bubble big"></span>
-        <span class="bubble mid"></span>
-        <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+        <app-survey-illustration class="scene" />
 
-        <svg viewBox="0 0 100 100" class="symbol">
-          @for (p of pieces; track $index) {
-            <g class="snap" [style.--tx.px]="p.tx" [style.--ty.px]="p.ty" [style.animation-delay]="p.d">
-              <line [attr.x1]="p.a[0]" [attr.y1]="p.a[1]" [attr.x2]="p.b[0]" [attr.y2]="p.b[1]" [attr.stroke]="p.c" stroke-width="15" stroke-linecap="round" />
-              <circle [attr.cx]="p.a[0]" [attr.cy]="p.a[1]" r="12" [attr.fill]="p.c" />
-              <circle [attr.cx]="p.b[0]" [attr.cy]="p.b[1]" r="12" [attr.fill]="p.c" />
-            </g>
-          }
-          <circle class="core" cx="50" cy="50" r="12" fill="#031C04" />
-        </svg>
-
-        <!-- Cartões flutuando: uma nota NPS, uma avaliação e o clique da opinião -->
+        <!-- Cartões flutuando sobre a cena: a nota NPS e o clique da opinião -->
         <div class="float nps float-y">
           <span class="ico"><app-icon name="gauge" [size]="16" /></span>
           <span class="txt">
@@ -32,24 +19,6 @@
             <span class="v">+62</span>
           </span>
           <span class="trend"><app-icon name="trending-up" [size]="13" /> 8</span>
-        </div>
-
-        <div class="float rating float-y-slow">
-          <span class="lbl">{{ 'Atendimento' | t }}</span>
-          <span class="stars">
-            @for (s of [1, 2, 3, 4, 5]; track s) {
-              <svg viewBox="0 0 24 24" [class.half]="s === 5"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9Z" /></svg>
-            }
-          </span>
-        </div>
-
-        <div class="float bars float-y" style="animation-delay: -3s">
-          <span class="lbl"><app-icon name="chart" [size]="13" /> {{ 'Satisfação' | t }}</span>
-          <span class="cols">
-            @for (h of bars; track $index) {
-              <span [style.height.%]="h" [style.opacity]="0.4 + $index * 0.12"></span>
-            }
-          </span>
         </div>
 
         <div class="float pill float-y-slow" style="animation-delay: -2s">

@@ -9,7 +9,7 @@ import secrets
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .extensions import db
@@ -46,10 +46,32 @@ class Company(db.Model):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
     name: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # A logo vem de um link externo (logo_url) ou de um arquivo enviado, guardado no próprio banco
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    logo_data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
+    logo_mime: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    logo_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     users: Mapped[list["User"]] = relationship(back_populates="company", cascade="all, delete-orphan")
     templates: Mapped[list["Template"]] = relationship(back_populates="company", cascade="all, delete-orphan")
+
+    def logo_src(self) -> str | None:
+        """Endereço que o frontend usa na <img>: o link externo ou a rota que serve o arquivo."""
+        if self.logo_mime:
+            stamp = int(self.logo_updated_at.timestamp()) if self.logo_updated_at else 0
+            return f"/api/public/companies/{self.id}/logo?v={stamp}"
+        return self.logo_url or None
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description or "",
+            "logoUrl": self.logo_src(),
+            "logoSource": "file" if self.logo_mime else "url" if self.logo_url else None,
+        }
 
 
 class User(db.Model):

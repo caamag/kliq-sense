@@ -1,0 +1,96 @@
+<div class="page">
+  <div class="page-head enter">
+    <div>
+      <span class="eyebrow">{{ 'Configurações' | t }}</span>
+      <h1>{{ 'Dados da empresa' | t }}</h1>
+      <p>{{ 'Nome, descrição e logo aparecem para o cliente na página da pesquisa e no cartaz do QR code.' | t }}</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert" role="alert"><app-icon name="alert" />{{ error()! | t }}</p>
+  } @else if (!company()) {
+    <div class="skeleton" style="height: 420px"></div>
+  } @else {
+    <div class="layout enter">
+      <form class="card card-pad form" (ngSubmit)="save()" novalidate>
+        <label class="field-label">
+          {{ 'Nome da empresa' | t }}
+          <input class="field" name="name" maxlength="120" [ngModel]="name()" (ngModelChange)="name.set($event)" required />
+        </label>
+
+        <label class="field-label">
+          {{ 'Descrição' | t }}
+          <textarea class="field" name="description" rows="3" maxlength="600" [ngModel]="description()" (ngModelChange)="description.set($event)"
+            [placeholder]="'Ex.: Cafeteria e padaria artesanal desde 1998.' | t"></textarea>
+          <span class="hint">{{ '{n}/600 caracteres' | t: { n: description().length } }}</span>
+        </label>
+
+        <fieldset class="logo-block">
+          <legend class="field-label">{{ 'Logo' | t }}</legend>
+          <div class="segmented" role="group" [attr.aria-label]="'Origem da logo' | t">
+            <button type="button" [attr.aria-pressed]="logoMode() === 'file'" (click)="logoMode.set('file')"><app-icon name="upload" [size]="14" /> {{ 'Enviar arquivo' | t }}</button>
+            <button type="button" [attr.aria-pressed]="logoMode() === 'url'" (click)="logoMode.set('url')"><app-icon name="link" [size]="14" /> {{ 'Usar link' | t }}</button>
+          </div>
+
+          @if (logoMode() === 'file') {
+            <label class="drop" [class.over]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+              <input type="file" class="sr-only" accept="image/png,image/jpeg,image/svg+xml,image/webp" (change)="onPick($event)" [disabled]="uploading()" />
+              @if (uploading()) {
+                <span class="spinner"></span>
+                <strong>{{ 'Enviando…' | t }}</strong>
+              } @else {
+                <span class="drop-ico"><app-icon name="image" [size]="22" /></span>
+                <strong>{{ 'Arraste a imagem aqui ou clique para escolher' | t }}</strong>
+                <small>{{ 'PNG, JPG, SVG ou WebP, até 2 MB' | t }}</small>
+              }
+            </label>
+          } @else {
+            <label class="field-label">
+              <span class="sr-only">{{ 'Link da logo' | t }}</span>
+              <input class="field" name="logoUrl" type="url" maxlength="500" placeholder="https://…" [ngModel]="logoUrl()" (ngModelChange)="logoUrl.set($event); logoBroken.set(false)" />
+              <span class="hint">{{ 'O link é salvo junto com os outros dados.' | t }}</span>
+            </label>
+          }
+
+          @if (company()!.logoSource) {
+            <button type="button" class="btn btn-ghost btn-sm remove" (click)="removeLogo()"><app-icon name="trash" [size]="15" /> {{ 'Remover logo' | t }}</button>
+          }
+        </fieldset>
+
+        @if (formError()) {
+          <p class="alert" role="alert"><app-icon name="alert" />{{ formError()! | t }}</p>
+        }
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ (saving() ? 'Salvando…' : 'Salvar') | t }}
+            <span class="btn-dot"><app-icon name="check" [size]="16" [stroke]="2.5" /></span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Prévia de como o cliente vê o topo da pesquisa -->
+      <aside class="preview">
+        <span class="eyebrow">{{ 'Como o cliente vê' | t }}</span>
+        <div class="pv card">
+          <div class="pv-brand">
+            @if (previewLogo() && !logoBroken()) {
+              <img [src]="previewLogo()" alt="" class="pv-logo" (error)="logoBroken.set(true)" />
+            } @else {
+              <span class="pv-initial">{{ (name() || '?').trim().charAt(0).toUpperCase() }}</span>
+            }
+            <div>
+              <strong>{{ name() || ('Nome da empresa' | t) }}</strong>
+              @if (description()) { <p>{{ description() }}</p> }
+            </div>
+          </div>
+          <div class="pv-lines" aria-hidden="true"><span></span><span></span><span class="short"></span></div>
+          @if (logoBroken()) {
+            <p class="pv-warn"><app-icon name="alert" [size]="14" /> {{ 'Não foi possível carregar a imagem desse link.' | t }}</p>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</div>

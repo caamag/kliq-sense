@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDragPlaceholder, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,7 +29,7 @@ const TYPE_INFO: Record<QuestionType, { label: string; icon: string; hint: strin
 
 @Component({
   selector: 'app-editor',
-  imports: [FormsModule, RouterLink, TPipe, Icon, ScaleInput],
+  imports: [FormsModule, RouterLink, TPipe, Icon, ScaleInput, CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.html',
   styleUrl: './editor.scss',
@@ -150,14 +151,41 @@ export class EditorPage implements OnInit {
     this.questions.update((list) => list.filter((q) => q.uid !== uid || q.isPrimary));
   }
 
-  move(index: number, delta: number) {
+  /** Posição da pergunta principal: ela não sai do lugar e ninguém ocupa o lugar dela */
+  readonly primaryIndex = computed(() => this.questions().findIndex((q) => q.isPrimary));
+  readonly canDropAt = (index: number) => index !== this.primaryIndex();
+
+  /** Soltou o bloco arrastado */
+  drop(event: CdkDragDrop<DraftQuestion[]>) {
+    const { previousIndex: from, currentIndex: to } = event;
+    if (from === to || from === this.primaryIndex() || to === this.primaryIndex()) return;
     this.questions.update((list) => {
       const next = [...list];
-      const target = index + delta;
-      if (target < 0 || target >= next.length) return list;
+      moveItemInArray(next, from, to);
+      return next;
+    });
+  }
+
+  /** Teclado: setas no puxador movem a pergunta (pulando a principal, que é fixa) */
+  move(index: number, delta: number): boolean {
+    const target = index + delta;
+    const list = this.questions();
+    if (target < 0 || target >= list.length || list[index].isPrimary || list[target].isPrimary) return false;
+    this.questions.update((l) => {
+      const next = [...l];
       [next[index], next[target]] = [next[target], next[index]];
       return next;
     });
+    return true;
+  }
+
+  onHandleKey(event: KeyboardEvent, index: number) {
+    const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    if (this.move(index, delta)) {
+      setTimeout(() => document.querySelectorAll<HTMLElement>('.q-handle')[index + delta]?.focus());
+    }
   }
 
   scaleRange(q: Question): [number, number] {

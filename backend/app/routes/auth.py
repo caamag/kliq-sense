@@ -14,7 +14,7 @@ def _session(user: User) -> dict:
     return {
         "token": create_token(user),
         "user": user.to_dict(),
-        "company": {"id": user.company.id, "name": user.company.name},
+        "company": user.company.to_dict(),
     }
 
 
@@ -52,4 +52,4 @@ def login():
 @login_required
 def me():
     user: User = g.user
-    return jsonify({"user": user.to_dict(), "company": {"id": user.company.id, "name": user.company.name}})
+    return jsonify({"user": user.to_dict(), "company": user.company.to_dict()})

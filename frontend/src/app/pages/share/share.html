@@ -43,11 +43,13 @@
             <button type="button" [attr.aria-pressed]="qrColor() === 'dark'" (click)="qrColor.set('dark')">{{ 'Noite' | t }}</button>
             <button type="button" [attr.aria-pressed]="qrColor() === 'green'" (click)="qrColor.set('green')">{{ 'Floresta' | t }}</button>
           </div>
-          <button type="button" class="btn btn-lima" (click)="downloadQr()" [disabled]="!qr()">
-            <app-icon name="download" [size]="16" /> {{ 'Baixar PNG' | t }}
+          <button type="button" class="btn btn-lima" (click)="downloadPoster()" [disabled]="!qr() || making()">
+            @if (making()) { <span class="spinner"></span> } @else { <app-icon name="download" [size]="16" /> }
+            {{ 'Baixar cartaz para imprimir' | t }}
           </button>
         </div>
-        <p class="qr-tip">{{ 'Dica: coloque o QR code no balcão, na mesa, na nota fiscal ou na embalagem do pedido.' | t }}</p>
+        <button type="button" class="qr-only" (click)="downloadQr()" [disabled]="!qr()">{{ 'Baixar só o QR code (PNG)' | t }}</button>
+        <p class="qr-tip">{{ 'O cartaz traz a logo e o nome da sua empresa, um convite para responder e o QR code. Cole no balcão, na mesa ou na vitrine.' | t }}</p>
       </section>
 
       <div class="col enter">

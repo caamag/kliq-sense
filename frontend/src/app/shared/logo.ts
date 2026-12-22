@@ -9,6 +9,18 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display:inline-flex' },
   template: `
+    @if (markOnly()) {
+      <svg [attr.height]="height()" [attr.width]="height()" viewBox="0 0 100 100" role="img" aria-label="kliq">
+        <g stroke-width="15" stroke-linecap="round">
+          @for (p of pieces(); track $index) {
+            <line [attr.x1]="p.a[0]" [attr.y1]="p.a[1]" [attr.x2]="p.b[0]" [attr.y2]="p.b[1]" [attr.stroke]="p.c" />
+            <circle [attr.cx]="p.a[0]" [attr.cy]="p.a[1]" r="12" [attr.fill]="p.c" stroke="none" />
+            <circle [attr.cx]="p.b[0]" [attr.cy]="p.b[1]" r="12" [attr.fill]="p.c" stroke="none" />
+          }
+        </g>
+        <circle cx="50" cy="50" r="12" [attr.fill]="dark() ? '#FFFFFF' : '#031C04'" />
+      </svg>
+    } @else {
     <svg [attr.height]="height()" viewBox="0 0 560 128" role="img" [attr.aria-label]="'kliq ' + suffix()">
       @if (symbol()) {
         <svg x="0" y="5" width="92" height="92" viewBox="0 0 100 100">
@@ -33,6 +45,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       <text [attr.x]="symbol() ? 346 : 226" y="97" font-family="Sora, system-ui, sans-serif" font-weight="300" font-size="62"
         letter-spacing="1" [attr.fill]="dark() ? '#8FA5A5' : '#6B8383'">{{ suffix() }}</text>
     </svg>
+    }
   `,
 })
 export class Logo {
@@ -40,6 +53,8 @@ export class Logo {
   readonly height = input(36);
   readonly suffix = input('sense');
   readonly symbol = input(true);
+  /** Só o símbolo (menu lateral) */
+  readonly markOnly = input(false);
   readonly dark = computed(() => this.tone() === 'dark');
   readonly pieces = computed(() => {
     const d = this.dark();

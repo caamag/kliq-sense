@@ -24,6 +24,10 @@ def register_error_handlers(app):
     def _not_found(_):
         return jsonify({"error": {"code": "not_found", "message": "Não encontrado."}}), 404
 
+    @app.errorhandler(413)
+    def _too_large(_):
+        return jsonify({"error": {"code": "logo_too_large", "message": "A imagem passou de 2 MB."}}), 413
+
     @app.errorhandler(405)
     def _method(_):
         return jsonify({"error": {"code": "method_not_allowed", "message": "Método não permitido."}}), 405

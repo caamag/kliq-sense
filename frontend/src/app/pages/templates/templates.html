@@ -72,9 +72,9 @@
           </p>
 
           <div class="tpl-stats">
-            <div class="score" [class]="'score ' + scoreTone(t.kind, t.stats.score)">
+            <div class="score" [class]="'score ' + scoreTone(t.kind, t.stats.score)" [title]="'Calculado com todas as respostas desde a criação' | t">
               <span class="v">{{ formatScore(t.kind, t.stats.score) }}</span>
-              <span class="l">{{ t.kind === 'nps' ? 'NPS' : 'CSAT' }}</span>
+              <span class="l">{{ (t.kind === 'nps' ? 'NPS geral' : 'CSAT geral') | t }}</span>
             </div>
             <div class="mini">
               <span class="v">{{ i18n.num(t.stats.responses) }}</span>

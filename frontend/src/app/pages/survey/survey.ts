@@ -7,7 +7,6 @@ import { I18n, TPipe } from '../../core/i18n';
 import { PublicSurvey, Source } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { LanguageSwitcher } from '../../shared/language-switcher';
-import { Logo } from '../../shared/logo';
 import { ScaleInput } from '../../shared/scale-input';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -16,7 +15,7 @@ const SOURCES: Source[] = ['link', 'qr', 'whatsapp', 'email'];
 /** Página pública que o cliente final responde (sem login). */
 @Component({
   selector: 'app-survey',
-  imports: [FormsModule, TPipe, Icon, LanguageSwitcher, Logo, ScaleInput],
+  imports: [FormsModule, TPipe, Icon, LanguageSwitcher, ScaleInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './survey.html',
   styleUrl: './survey.scss',
@@ -36,6 +35,7 @@ export class SurveyPage implements OnInit {
   readonly sending = signal(false);
   readonly error = signal<string | null>(null);
   readonly thanks = signal('');
+  readonly logoBroken = signal(false);
 
   readonly requiredCount = computed(() => (this.survey()?.questions ?? []).filter((q) => q.required).length + 2);
   readonly answeredCount = computed(() => {
@@ -50,7 +50,7 @@ export class SurveyPage implements OnInit {
       const s = await this.api.survey(this.token());
       this.survey.set(s);
       this.state.set(s.isActive ? 'form' : 'closed');
-      document.title = `${s.title} · ${s.company}`;
+      document.title = `${s.title} · ${s.company.name}`;
     } catch (err) {
       this.state.set(apiCode(err) === 'survey_not_found' ? 'missing' : 'error');
     }

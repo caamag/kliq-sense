@@ -7,8 +7,8 @@ import { LanguageSwitcher } from '../shared/language-switcher';
 import { Logo } from '../shared/logo';
 
 /**
- * Estrutura do painel: barra no topo com o menu em "pílula" escura (diferente da barra lateral do Manager),
- * idioma e conta à direita.
+ * Estrutura do painel: menu lateral só com ícones (o nome aparece ao passar o mouse),
+ * marca, idioma e conta na barra do topo. No celular o menu vira uma barra embaixo.
  */
 @Component({
   selector: 'app-shell',
@@ -23,8 +23,9 @@ export class Shell {
   readonly menuOpen = signal(false);
 
   readonly nav = [
-    { to: '/modelos', label: 'Modelos', icon: 'layers', exact: false },
+    { to: '/modelos', label: 'Modelos', icon: 'clipboard', exact: false },
     { to: '/relatorios', label: 'Relatórios', icon: 'chart', exact: false },
+    { to: '/empresa', label: 'Empresa', icon: 'building', exact: false },
   ];
 
   get initials(): string {

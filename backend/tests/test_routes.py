@@ -199,7 +199,7 @@ def test_csv_export_formats_answers(client, auth):
 def test_public_survey_payload(client, auth):
     t = create(client, auth)
     res = client.get(f"/api/public/surveys/{t['shareToken']}")
-    assert res.json["company"] == "Empresa A" and res.json["kind"] == "nps" and len(res.json["questions"]) == 3
+    assert res.json["company"] == {"name": "Empresa A", "description": "", "logoUrl": None} and res.json["kind"] == "nps" and len(res.json["questions"]) == 3
     assert client.get("/api/public/surveys/nao-existe").status_code == 404
 
 

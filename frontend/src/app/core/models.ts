@@ -5,7 +5,15 @@ export type Category = 'positive' | 'neutral' | 'negative';
 export type Source = 'link' | 'qr' | 'whatsapp' | 'email';
 
 export interface User { id: string; name: string; email: string }
-export interface Company { id: string; name: string }
+export interface Company {
+  id: string;
+  name: string;
+  description?: string;
+  /** Link externo ou rota do arquivo enviado (/api/public/companies/:id/logo) */
+  logoUrl?: string | null;
+  logoSource?: 'url' | 'file' | null;
+}
+export interface PublicCompany { name: string; description: string; logoUrl: string | null }
 export interface Session { token: string; user: User; company: Company }
 
 export interface Question {
@@ -46,7 +54,7 @@ export interface PublicSurvey {
   thankYou: string;
   scaleIcon: ScaleIcon;
   isActive: boolean;
-  company: string;
+  company: PublicCompany;
   questions: (Question & { id: string })[];
 }
 

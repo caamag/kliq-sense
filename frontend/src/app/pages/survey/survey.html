@@ -1,6 +1,20 @@
 <div class="survey-page bg-kliq">
   <header class="bar enter-down">
-    <span class="company">{{ survey()?.company }}</span>
+    @if (survey(); as s) {
+      <div class="brand">
+        @if (s.company.logoUrl && !logoBroken()) {
+          <img class="logo" [src]="s.company.logoUrl" [alt]="s.company.name" (error)="logoBroken.set(true)" />
+        } @else {
+          <span class="initial" aria-hidden="true">{{ s.company.name.trim().charAt(0).toUpperCase() }}</span>
+        }
+        <div class="brand-text">
+          <strong>{{ s.company.name }}</strong>
+          @if (s.company.description) { <span>{{ s.company.description }}</span> }
+        </div>
+      </div>
+    } @else {
+      <span></span>
+    }
     <app-language-switcher />
   </header>
 
@@ -10,10 +24,10 @@
     </div>
   }
 
-  <main class="wrap">
+  <main class="wrap" [class.centered]="state() !== 'form'">
     @switch (state()) {
       @case ('loading') {
-        <div class="sheet"><div class="skeleton" style="height: 420px"></div></div>
+        <div class="skeleton" style="height: 420px"></div>
       }
 
       @case ('form') {
@@ -73,7 +87,7 @@
           }
 
           <div class="send">
-            <p class="privacy">{{ 'Seus dados são usados só por {company} para melhorar o atendimento.' | t: { company: survey()!.company } }}</p>
+            <p class="privacy">{{ 'Seus dados são usados só por {company} para melhorar o atendimento.' | t: { company: survey()!.company.name } }}</p>
             <button type="submit" class="btn btn-primary" [disabled]="sending()">
               {{ (sending() ? 'Enviando…' : 'Enviar respostas') | t }}
               <span class="btn-dot">
@@ -85,19 +99,18 @@
       }
 
       @case ('done') {
-        <div class="sheet done enter">
+        <div class="state done enter">
           <div class="burst" aria-hidden="true">
             <span class="ring"></span>
             <span class="check"><app-icon name="check" [size]="40" [stroke]="3" /></span>
           </div>
-          <span class="clique">{{ 'clique!' | t }}</span>
           <h1>{{ 'Resposta enviada' | t }}</h1>
           <p>{{ thanks() || ('Obrigado por compartilhar sua opinião.' | t) }}</p>
         </div>
       }
 
       @case ('closed') {
-        <div class="sheet state enter">
+        <div class="state enter">
           <span class="state-ico"><app-icon name="clock" [size]="26" /></span>
           <h1>{{ 'Esta pesquisa foi encerrada' | t }}</h1>
           <p>{{ 'Ela não está mais recebendo respostas. Obrigado pelo interesse!' | t }}</p>
@@ -105,7 +118,7 @@
       }
 
       @case ('missing') {
-        <div class="sheet state enter">
+        <div class="state enter">
           <span class="state-ico"><app-icon name="alert" [size]="26" /></span>
           <h1>{{ 'Pesquisa não encontrada' | t }}</h1>
           <p>{{ 'Confira se o link está completo ou peça um novo para a empresa.' | t }}</p>
@@ -113,17 +126,12 @@
       }
 
       @default {
-        <div class="sheet state enter">
+        <div class="state enter">
           <span class="state-ico"><app-icon name="alert" [size]="26" /></span>
           <h1>{{ 'Não foi possível carregar a pesquisa' | t }}</h1>
           <p>{{ 'Verifique sua conexão e tente de novo.' | t }}</p>
         </div>
       }
     }
-
-    <footer class="powered">
-      <span>{{ 'Pesquisa feita com' | t }}</span>
-      <app-logo [height]="18" />
-    </footer>
   </main>
 </div>

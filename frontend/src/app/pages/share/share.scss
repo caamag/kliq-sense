@@ -20,7 +20,9 @@
 .segmented.dark { background: var(--musgo); border-color: var(--borda-escura); }
 .segmented.dark button { color: var(--salvia-clara); }
 .segmented.dark button[aria-pressed='true'] { background: var(--lima); color: var(--noite); }
-.qr-tip { font-size: 13px; color: var(--salvia-clara); max-width: 340px; }
+.qr-tip { font-size: 13px; color: var(--salvia-clara); max-width: 360px; }
+.qr-only { border: 0; background: none; padding: 0; margin-top: -10px; font-size: 13px; font-weight: 600; color: var(--salvia-clara); text-decoration: underline; text-underline-offset: 3px; }
+.qr-only:hover:not(:disabled) { color: var(--lima); }
 
 .block { display: flex; flex-direction: column; gap: 14px; }
 .block h2, .how h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }

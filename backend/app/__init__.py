@@ -22,9 +22,11 @@ def create_app(config_class=Config) -> Flask:
 
     from . import models  # noqa: F401  (registra as tabelas)
     from .cli import register_cli
-    from .routes import auth, public, reports, templates
+    from .routes import auth, company, public, reports, templates
 
     app.register_blueprint(auth.bp)
+    app.register_blueprint(company.bp)
+    app.register_blueprint(company.public_bp)
     app.register_blueprint(templates.bp)
     app.register_blueprint(reports.bp)
     app.register_blueprint(public.bp)

@@ -8,6 +8,8 @@ class Config:
     JWT_TTL_HOURS = int(os.getenv("JWT_TTL_HOURS", "168"))
     FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:4200")
     JSON_SORT_KEYS = False
+    # Limite do corpo das requisições (a logo aceita até 2 MB; a folga cobre o envelope multipart)
+    MAX_CONTENT_LENGTH = 3 * 1024 * 1024
 
 
 class TestConfig(Config):

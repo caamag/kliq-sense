@@ -28,7 +28,11 @@ def get_survey(token):
             "thankYou": template.thank_you,
             "scaleIcon": template.scale_icon,
             "isActive": template.is_active,
-            "company": template.company.name,
+            "company": {
+                "name": template.company.name,
+                "description": template.company.description or "",
+                "logoUrl": template.company.logo_src(),
+            },
             "questions": [q.to_dict() for q in template.questions],
         }
     )

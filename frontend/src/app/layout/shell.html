@@ -1,51 +1,69 @@
 <div class="shell bg-kliq">
-  <header class="top enter-down">
-    <a routerLink="/modelos" class="brand" aria-label="kliq sense">
-      <app-logo [height]="30" />
-    </a>
-
-    <nav class="pill" [attr.aria-label]="'Menu principal' | t">
-      @for (item of nav; track item.to) {
-        <a [routerLink]="item.to" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }" #rla="routerLinkActive"
-          [attr.aria-current]="rla.isActive ? 'page' : null">
-          <app-icon [name]="item.icon" [size]="16" />
-          {{ item.label | t }}
-        </a>
-      }
-      <a routerLink="/modelos/novo" class="new">
-        <app-icon name="plus" [size]="16" [stroke]="2.5" />
-        <span>{{ 'Novo modelo' | t }}</span>
+  <!-- Menu lateral: faixa escura que se abre numa curva em volta dos ícones -->
+  <aside class="side" [attr.aria-label]="'Menu principal' | t">
+    <span class="spine" aria-hidden="true"></span>
+    <nav class="rail enter-right-soft">
+      <a routerLink="/modelos" class="mark" aria-label="kliq sense">
+        <app-logo [markOnly]="true" [height]="30" tone="dark" />
       </a>
-    </nav>
 
-    <div class="right">
-      <app-language-switcher class="lang" />
-      <div class="account">
-        <button type="button" class="avatar-btn" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu">
-          <span class="avatar">{{ initials }}</span>
-          <span class="who">
-            <span class="n">{{ auth.user()?.name }}</span>
-            <span class="c">{{ auth.company()?.name }}</span>
-          </span>
-          <app-icon name="chevron-down" [size]="16" class="chev" />
-        </button>
-        @if (menuOpen()) {
-          <div class="menu" role="menu">
-            <div class="menu-head">
-              <span class="n">{{ auth.user()?.name }}</span>
-              <span class="e">{{ auth.user()?.email }}</span>
-            </div>
-            <app-language-switcher class="menu-lang" />
-            <button type="button" role="menuitem" class="menu-item" (click)="auth.logout()">
-              <app-icon name="logout" [size]="16" /> {{ 'Sair' | t }}
-            </button>
-          </div>
+      <div class="items">
+        @for (item of nav; track item.to) {
+          <a [routerLink]="item.to" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }" #rla="routerLinkActive"
+            class="item" [attr.aria-current]="rla.isActive ? 'page' : null" [attr.aria-label]="item.label | t">
+            <app-icon [name]="item.icon" [size]="22" />
+            <span class="tip" aria-hidden="true">{{ item.label | t }}</span>
+          </a>
         }
       </div>
-    </div>
-  </header>
 
-  <main id="conteudo">
-    <router-outlet />
-  </main>
+      <span class="divider" aria-hidden="true"></span>
+
+      <a routerLink="/modelos/novo" class="item new" [attr.aria-label]="'Novo modelo' | t">
+        <app-icon name="plus" [size]="22" [stroke]="2.5" />
+        <span class="tip" aria-hidden="true">{{ 'Novo modelo' | t }}</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="body">
+    <header class="top enter-down">
+      <a routerLink="/modelos" class="brand" aria-label="kliq sense">
+        <app-logo [height]="28" />
+      </a>
+
+      <div class="right">
+        <app-language-switcher class="lang" />
+        <div class="account">
+          <button type="button" class="avatar-btn" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu">
+            <span class="avatar">{{ initials }}</span>
+            <span class="who">
+              <span class="n">{{ auth.user()?.name }}</span>
+              <span class="c">{{ auth.company()?.name }}</span>
+            </span>
+            <app-icon name="chevron-down" [size]="16" class="chev" />
+          </button>
+          @if (menuOpen()) {
+            <div class="menu" role="menu">
+              <div class="menu-head">
+                <span class="n">{{ auth.user()?.name }}</span>
+                <span class="e">{{ auth.user()?.email }}</span>
+              </div>
+              <app-language-switcher class="menu-lang" />
+              <a routerLink="/empresa" role="menuitem" class="menu-item" (click)="menuOpen.set(false)">
+                <app-icon name="building" [size]="16" /> {{ 'Dados da empresa' | t }}
+              </a>
+              <button type="button" role="menuitem" class="menu-item" (click)="auth.logout()">
+                <app-icon name="logout" [size]="16" /> {{ 'Sair' | t }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <router-outlet />
+    </main>
+  </div>
 </div>

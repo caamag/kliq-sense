@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { Api } from '../../core/api';
-import { apiMessage } from '../../core/auth';
+import { Auth, apiMessage } from '../../core/auth';
 import { I18n, TPipe } from '../../core/i18n';
 import { KIND_INFO } from '../../core/kinds';
 import { Source, Template } from '../../core/models';
 import { Toast } from '../../core/toast';
 import { Icon } from '../../shared/icon';
+import { buildPoster } from '../../shared/qr-poster';
 
 /**
  * Compartilhar a pesquisa: link, QR code e atalhos para WhatsApp e e-mail.
@@ -32,6 +33,8 @@ export class SharePage implements OnInit {
   readonly qr = signal<string | null>(null);
   readonly message = signal('');
   readonly qrColor = signal<'dark' | 'green'>('dark');
+  readonly making = signal(false);
+  private auth = inject(Auth);
   readonly kinds = KIND_INFO;
 
   readonly baseUrl = computed(() => {
@@ -94,14 +97,43 @@ export class SharePage implements OnInit {
     }
   }
 
+  private save(href: string, name: string) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = name;
+    a.click();
+  }
+
+  /** Só o QR code, sem o cartaz */
   downloadQr() {
     const data = this.qr();
     const t = this.template();
     if (!data || !t) return;
-    const a = document.createElement('a');
-    a.href = data;
-    a.download = `qrcode-${t.shareToken}.png`;
-    a.click();
+    this.save(data, `qrcode-${t.shareToken}.png`);
+  }
+
+  /** Cartaz para imprimir: marca da empresa, convite, QR grande e "kliq sense" no rodapé */
+  async downloadPoster() {
+    const qr = this.qr();
+    const t = this.template();
+    if (!qr || !t || this.making()) return;
+    this.making.set(true);
+    try {
+      const company = await this.api.company().catch(() => this.auth.company());
+      const png = await buildPoster({
+        qr,
+        title: this.i18n.t('Sua opinião importa'),
+        subtitle: this.i18n.t('Conte como foi sua experiência. Leva menos de 1 minuto.'),
+        scan: this.i18n.t('Aponte a câmera do celular'),
+        surveyTitle: t.title,
+        poweredBy: this.i18n.t('Pesquisa feita com'),
+        company: { name: company?.name ?? '', description: company?.description, logoUrl: company?.logoUrl },
+      });
+      this.save(png, `cartaz-${t.shareToken}.png`);
+    } catch {
+      this.toast.show(this.i18n.t('Não foi possível gerar o cartaz.'));
+    }
+    this.making.set(false);
   }
 
   async toggleActive() {
