@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/**
- * Ilustração vetorial do login: uma pessoa avaliando um atendimento pelo celular,
- * o notebook com a nota subindo, balões de opinião e plantas, tudo nas cores da Kliq.
- */
 @Component({
   selector: 'app-survey-illustration',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,17 +18,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   template: `
     <svg viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg">
-      <!-- Fundo -->
       <circle cx="262" cy="206" r="176" fill="#E6F2D3" />
       <circle cx="262" cy="206" r="124" fill="#FFFFFF" fill-opacity=".55" />
       <ellipse cx="246" cy="374" rx="214" ry="15" fill="#031C04" fill-opacity=".08" />
 
-      <!-- Relógio na parede -->
       <circle cx="446" cy="50" r="25" fill="#FFFFFF" stroke="#1D302C" stroke-width="4" />
       <path d="M446 50V36M446 50l10 5" stroke="#1D302C" stroke-width="3.5" stroke-linecap="round" fill="none" />
       <circle cx="446" cy="50" r="3" fill="#87C53A" />
 
-      <!-- Mesa, notebook com a nota subindo e caneca -->
       <rect x="252" y="270" width="196" height="14" rx="7" fill="#195609" />
       <rect x="268" y="284" width="8" height="86" rx="4" fill="#DCE3DD" />
       <rect x="424" y="284" width="8" height="86" rx="4" fill="#DCE3DD" />
@@ -49,14 +42,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <rect x="420" y="249" width="17" height="21" rx="4" fill="#B2E32A" />
       <path d="M437 254c7 0 7 10 0 10" stroke="#B2E32A" stroke-width="3.5" fill="none" />
 
-      <!-- Planta no vaso -->
       <path d="M46 322h52l-7 48H53z" fill="#FFFFFF" stroke="#DCE3DD" stroke-width="2" />
       <path d="M72 322C70 296 58 282 44 276c8 14 14 30 28 46z" fill="#4E9A3A" />
       <path d="M72 322c0-30 8-50 22-60-2 20-8 42-22 60z" fill="#87C53A" />
       <path d="M72 322c-2-36-6-58-16-74 18 14 22 44 16 74z" fill="#195609" />
       <path d="M72 322c4-22 16-34 32-38-8 14-18 28-32 38z" fill="#B2E32A" />
 
-      <!-- Pessoa avaliando pelo celular -->
       <rect x="158" y="286" width="19" height="82" rx="9.5" fill="#1D302C" />
       <rect x="183" y="286" width="19" height="82" rx="9.5" fill="#1D302C" />
       <ellipse cx="164" cy="370" rx="15" ry="7" fill="#B2E32A" />
@@ -75,7 +66,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <circle cx="196" cy="172" r="4" fill="#F29C8A" fill-opacity=".45" />
       <path d="M206 216c18 12 30 8 38-8" stroke="#87C53A" stroke-width="19" stroke-linecap="round" fill="none" />
 
-      <!-- Celular com a avaliação -->
       <g transform="rotate(-9 266 166)">
         <rect x="236" y="104" width="62" height="120" rx="13" fill="#031C04" />
         <rect x="242" y="114" width="50" height="100" rx="8" fill="#FFFFFF" />
@@ -93,7 +83,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       </g>
       <circle cx="245" cy="206" r="9.5" fill="#E2B08A" />
 
-      <!-- Balões de opinião -->
       <g class="bob">
         <path d="M318 88a24 24 0 1 1 10 40l-14 6 4-14a24 24 0 0 1 0-32z" fill="#FFFFFF" />
         <path d="M336 118l-10-10a6 6 0 0 1 10-7 6 6 0 0 1 10 7z" fill="#4E9A3A" />

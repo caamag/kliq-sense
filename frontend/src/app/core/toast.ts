@@ -1,6 +1,5 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Aviso curto no rodapé ("Link copiado", "Modelo salvo"…). */
 @Injectable({ providedIn: 'root' })
 export class Toast {
   readonly message = signal<string | null>(null);

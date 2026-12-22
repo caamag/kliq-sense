@@ -1,5 +1,3 @@
-"""Dados da empresa: nome, descrição e logo (link ou arquivo)."""
-
 from flask import Blueprint, Response, g, jsonify, request
 
 from ..errors import ApiError

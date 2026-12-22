@@ -20,7 +20,6 @@
       <a routerLink="/modelos/novo" class="btn btn-primary">{{ 'Criar modelo' | t }} <span class="btn-dot"><app-icon name="plus" [size]="16" /></span></a>
     </div>
   } @else {
-    <!-- Filtros numa linha só, acima dos gráficos -->
     <div class="filters card enter">
       <label class="f-template">
         <span class="sr-only">{{ 'Modelo' | t }}</span>
@@ -61,7 +60,6 @@
       </div>
     } @else {
       <div class="content" [class.busy]="loading()">
-        <!-- A. Nota principal + indicadores -->
         <div class="grid-a stagger">
           <section class="panel-dark hero">
             <div class="hero-top">
@@ -134,7 +132,6 @@
           </div>
         </div>
 
-        <!-- B. Evolução -->
         <section class="card card-pad block">
           <header class="b-head">
             <div>
@@ -156,7 +153,6 @@
           }
         </section>
 
-        <!-- C. Pictograma + distribuição -->
         <div class="grid-c">
           <section class="card card-pad block">
             <header class="b-head">
@@ -192,7 +188,6 @@
           </section>
         </div>
 
-        <!-- D. Por pergunta -->
         <section class="block">
           <h2 class="section-title">{{ 'Pergunta a pergunta' | t }}</h2>
           <div class="questions">
@@ -233,7 +228,6 @@
           </div>
         </section>
 
-        <!-- E. Comentários + canais -->
         <div class="grid-e">
           <section class="card card-pad block">
             <header class="b-head">
@@ -286,7 +280,6 @@
           </div>
         </div>
 
-        <!-- F. Tabela das respostas (também serve de visão em tabela dos gráficos) -->
         <section class="card block table-card">
           <header class="b-head pad">
             <div>

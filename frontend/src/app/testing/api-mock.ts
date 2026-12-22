@@ -3,7 +3,6 @@ import { Api } from '../core/api';
 
 export type ApiMock = { [K in keyof Api]: ReturnType<typeof vi.fn> };
 
-/** Api falsa: cada método é um vi.fn() que você configura no teste. */
 export function apiMock(): ApiMock {
   const names: (keyof Api)[] = [
     'templates', 'template', 'createTemplate', 'updateTemplate', 'setActive', 'duplicate',

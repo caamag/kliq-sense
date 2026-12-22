@@ -1,19 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
-/*
- * Gráficos do Kliq Sense, em SVG puro.
- * Regras: traços finos (linha 2px), barras com pontas arredondadas apoiadas na base, 2px de folga
- * entre preenchimentos, grade discreta, um só eixo por gráfico e dica (tooltip) ao passar o mouse.
- * Cores das categorias: --pos (verde) · --neu (cinza, ponto neutro) · --neg (laranja).
- */
-
 /** Passo "redondo" do eixo para no máximo 4 intervalos */
 export const tickUnit = (span: number) => [5, 10, 20, 25, 50].find((u) => span / u <= 4) ?? 50;
 
 /** value: linha principal (contínua). raw: valor de cada período, desenhado como ponto claro. */
 export interface LinePoint { label: string; value: number | null; raw?: number | null; tip: string }
 
-/** Linha da evolução da nota, com mira e dica no hover. */
 @Component({
   selector: 'app-line-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -169,7 +161,6 @@ export class LineChart {
 
 export interface Bar { label: string; value: number; tip: string; tone?: 'pos' | 'neu' | 'neg' | 'main' | 'soft' }
 
-/** Colunas verticais (histograma das notas, volume por período, dias da semana). */
 @Component({
   selector: 'app-bar-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -214,7 +205,6 @@ export class BarChart {
 
 export interface Segment { key: 'pos' | 'neu' | 'neg'; label: string; count: number; pct: number }
 
-/** Barra 100% empilhada (detratores · neutros · promotores) com rótulos. */
 @Component({
   selector: 'app-split-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -252,7 +242,6 @@ export class SplitBar {
   }
 }
 
-/** Pictograma: de cada 10 clientes, quantos promovem, ficam neutros ou detratam. */
 @Component({
   selector: 'app-pictogram',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -279,7 +268,6 @@ export class SplitBar {
   `,
 })
 export class Pictogram {
-  /** Percentuais (somam ~100) */
   readonly pos = input(0);
   readonly neu = input(0);
   readonly neg = input(0);
@@ -306,7 +294,6 @@ export class Pictogram {
   });
 }
 
-/** Medidor em meia-lua para a nota principal (NPS −100…100 ou CSAT 0…100). */
 @Component({
   selector: 'app-gauge',
   changeDetection: ChangeDetectionStrategy.OnPush,

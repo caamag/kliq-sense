@@ -6,10 +6,6 @@ import { TPipe } from '../core/i18n';
 /** Boca de cada carinha (1 = muito triste … 5 = muito feliz) */
 const MOUTHS = ['M8 17c1.2-2.6 6.8-2.6 8 0', 'M8.5 16.2c1.5-1.2 5.5-1.2 7 0', 'M8.5 15.5h7', 'M8.5 14.8c1.5 1.4 5.5 1.4 7 0', 'M7.8 14c.6 3.4 7.8 3.4 8.4 0Z'];
 
-/**
- * Pergunta de escala: números (NPS 0–10 ou 1–5), estrelas, carinhas ou corações.
- * Funciona como um grupo de rádio (setas do teclado mudam a nota).
- */
 @Component({
   selector: 'app-scale-input',
   imports: [TPipe, NgTemplateOutlet],

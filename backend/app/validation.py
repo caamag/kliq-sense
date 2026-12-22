@@ -28,7 +28,6 @@ def email_field(data: dict, key: str = "email") -> str:
 
 
 def template_payload(data: dict, *, creating: bool) -> dict:
-    """Valida o corpo de criação/edição de um modelo e devolve os dados limpos."""
     if not isinstance(data, dict):
         raise ApiError(400, "invalid_body", "Corpo da requisição inválido.")
 

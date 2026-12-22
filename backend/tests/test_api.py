@@ -16,8 +16,6 @@ def answer(client, template, score, *, back=True, text="", name="Bia", email="bi
     return client.post(f"/api/public/surveys/{template['shareToken']}/responses", json=payload)
 
 
-# ---------- métricas ----------
-
 def test_nps_classification_and_score():
     assert [classify("nps", s) for s in (10, 9, 8, 7, 6, 0)] == ["positive", "positive", "neutral", "neutral", "negative", "negative"]
     s = summarize("nps", [10, 9, 8, 6, 3])  # 2 promotores, 1 neutro, 2 detratores
@@ -29,8 +27,6 @@ def test_csat_score_is_share_of_satisfied():
     assert summarize("csat", [5, 4, 3, 1])["score"] == 50
     assert summarize("csat", [])["score"] is None
 
-
-# ---------- autenticação ----------
 
 def test_register_login_and_me(client):
     register(client)
@@ -51,8 +47,6 @@ def test_duplicate_email_is_rejected(client):
 def test_routes_require_login(client):
     assert client.get("/api/templates").status_code == 401
 
-
-# ---------- modelos ----------
 
 def test_template_limits(client, auth):
     body = copy.deepcopy(NPS_BODY)
@@ -88,8 +82,6 @@ def test_structure_locked_after_responses(client, auth):
     body["questions"].pop()
     assert client.put(f"/api/templates/{t['id']}", json=body, headers=auth).status_code == 409
 
-
-# ---------- pesquisa pública ----------
 
 def test_public_submit_validation(client, auth):
     t = create(client, auth)

@@ -6,10 +6,6 @@ import { Icon } from '../shared/icon';
 import { LanguageSwitcher } from '../shared/language-switcher';
 import { Logo } from '../shared/logo';
 
-/**
- * Estrutura do painel: menu lateral só com ícones (o nome aparece ao passar o mouse),
- * marca, idioma e conta na barra do topo. No celular o menu vira uma barra embaixo.
- */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TPipe, Icon, LanguageSwitcher, Logo],

@@ -48,7 +48,6 @@
 .new-card .t { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--noite); }
 .new-card .s { font-size: 13px; }
 
-/* Primeiro acesso */
 .welcome { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; padding: 40px; align-items: center; }
 .eyebrow.light { color: var(--lima); }
 .w-text h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 600; margin: 12px 0; letter-spacing: -0.03em; }
@@ -70,7 +69,6 @@
 }
 @media (max-width: 520px) { .w-cards { grid-template-columns: 1fr; } .filter { margin-left: 0; } }
 
-/* Diálogo */
 .dlg { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
 .dlg-ico { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--neg-bg); color: var(--neg); }
 .dlg h2 { font-size: 22px; font-weight: 600; }

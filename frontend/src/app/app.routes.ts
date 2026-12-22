@@ -5,7 +5,6 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'modelos' },
   { path: 'entrar', canActivate: [guestGuard], loadComponent: () => import('./pages/auth/login').then((m) => m.LoginPage) },
   { path: 'cadastro', canActivate: [guestGuard], loadComponent: () => import('./pages/auth/register').then((m) => m.RegisterPage) },
-  // Pesquisa pública que o cliente final responde
   { path: 'p/:token', loadComponent: () => import('./pages/survey/survey').then((m) => m.SurveyPage) },
   {
     path: '',

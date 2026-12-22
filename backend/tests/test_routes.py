@@ -1,5 +1,3 @@
-"""Testes das rotas: autenticação, modelos, pesquisa pública, relatórios e CLI."""
-
 import copy
 from datetime import datetime, timedelta, timezone
 
@@ -39,16 +37,12 @@ def nps_answers(t, score=9, back=True, text=""):
     return {q[0]["id"]: score, q[1]["id"]: back, q[2]["id"]: text}
 
 
-# ---------- app ----------
-
 def test_health_and_json_errors(client):
     assert client.get("/api/health").json == {"ok": True}
     assert client.get("/api/nada").json["error"]["code"] == "not_found"
     res = client.delete("/api/health")
     assert res.status_code == 405 and res.json["error"]["code"] == "method_not_allowed"
 
-
-# ---------- autenticação ----------
 
 def test_register_validation(client):
     base = {"companyName": "Empresa", "name": "Ana", "email": "ana@x.com", "password": "12345678"}
@@ -85,8 +79,6 @@ def test_token_errors(client, app):
     db.session.commit()
     assert client.get("/api/auth/me", headers=headers).status_code == 401
 
-
-# ---------- modelos ----------
 
 def test_list_includes_stats(client, auth):
     t = create(client, auth)
@@ -194,8 +186,6 @@ def test_csv_export_formats_answers(client, auth):
     assert ";3;negative;3;não;" in body
 
 
-# ---------- pesquisa pública ----------
-
 def test_public_survey_payload(client, auth):
     t = create(client, auth)
     res = client.get(f"/api/public/surveys/{t['shareToken']}")
@@ -230,8 +220,6 @@ def test_public_submit_missing_name(client, auth):
     res = client.post(f"/api/public/surveys/{t['shareToken']}/responses", json={"email": "a@b.com", "answers": {}})
     assert res.status_code == 422 and res.json["error"]["field"] == "name"
 
-
-# ---------- relatórios ----------
 
 def report(client, auth, t, **params):
     return client.get(f"/api/templates/{t['id']}/report", query_string=params, headers=auth)
@@ -294,8 +282,6 @@ def test_report_empty_template(client, auth):
     assert all(b["score"] is None for b in rep["evolution"])
     assert rep["questions"][2]["latest"] == []
 
-
-# ---------- CLI ----------
 
 def test_seed_demo_creates_data_once(app):
     runner = app.test_cli_runner()

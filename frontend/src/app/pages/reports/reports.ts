@@ -130,8 +130,6 @@ export class ReportsPage implements OnInit {
     }
   }
 
-  // ---------- números ----------
-
   score(v: number | null | undefined) {
     return formatScore(this.kind(), v);
   }
@@ -185,7 +183,6 @@ export class ReportsPage implements OnInit {
     }),
   );
 
-  /** "Dia", "Semana" ou "Mês", conforme a granularidade do relatório */
   bucketName(): string {
     const g = this.report()?.period.granularity;
     return g === 'month' ? 'Mês' : g === 'week' ? 'Semana' : 'Dia';

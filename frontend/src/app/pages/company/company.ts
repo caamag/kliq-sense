@@ -10,10 +10,6 @@ import { Icon } from '../../shared/icon';
 export const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
-/**
- * Dados da empresa: nome, descrição e logo (arquivo enviado ou link).
- * Aparecem no topo da pesquisa que o cliente final responde e no cartaz do QR code.
- */
 @Component({
   selector: 'app-company',
   imports: [FormsModule, TPipe, Icon],

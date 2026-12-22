@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/**
- * Logotipo de produto Kliq: símbolo + lettering "kliq" + sufixo "sense" (Sora Light, Sálvia).
- * Regras do manual: o kliq lidera, o sufixo é menor e mais leve, o pingo lima fica só no kliq.
- */
 @Component({
   selector: 'app-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +49,6 @@ export class Logo {
   readonly height = input(36);
   readonly suffix = input('sense');
   readonly symbol = input(true);
-  /** Só o símbolo (menu lateral) */
   readonly markOnly = input(false);
   readonly dark = computed(() => this.tone() === 'dark');
   readonly pieces = computed(() => {

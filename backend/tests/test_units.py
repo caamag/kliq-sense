@@ -1,5 +1,3 @@
-"""Testes de unidade: métricas, validação e segurança, sem passar pelas rotas."""
-
 from datetime import date, datetime, timezone
 
 import pytest
@@ -9,8 +7,6 @@ from app.metrics import bucket_range, bucket_start, classify, evolution, local_d
 from app.validation import email_field, template_payload, text_field
 from conftest import NPS_BODY
 
-
-# ---------- métricas ----------
 
 def test_classify_none_is_none():
     assert classify("nps", None) is None
@@ -82,8 +78,6 @@ def test_local_date_applies_offset():
     assert local_date(dt, -180) == date(2026, 12, 21)
     assert local_date(dt, 0) == date(2026, 12, 22)
 
-
-# ---------- validação ----------
 
 def _code(fn, *args, **kwargs):
     with pytest.raises(ApiError) as info:

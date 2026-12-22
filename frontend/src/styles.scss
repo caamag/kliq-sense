@@ -1,8 +1,3 @@
-/* =====================================================================
-   kliq sense — estilos globais
-   Cores e tipografia do Manual de marca Kliq (Sora para títulos, Inter para texto).
-   ===================================================================== */
-
 :root {
   --noite: #031c04;
   --noite-2: #0a2a0c;
@@ -111,14 +106,12 @@ button {
   border: 0;
 }
 
-/* Abertura da marca: nada rola por trás da animação */
 html.intro-lock,
 body.intro-lock {
   overflow: hidden;
   overscroll-behavior: none;
 }
 
-/* Fundo claro da Kliq: névoa + brilhos lima + grade sutil */
 .bg-kliq {
   background-color: var(--nevoa);
   background-image:
@@ -134,7 +127,6 @@ body.intro-lock {
   background-attachment: fixed;
 }
 
-/* ---------- Superfícies ---------- */
 .card {
   background: #fff;
   border: 1px solid var(--borda);
@@ -193,7 +185,6 @@ body.intro-lock {
   color: var(--ardosia);
 }
 
-/* ---------- Botões ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -310,7 +301,6 @@ body.intro-lock {
   height: 34px;
 }
 
-/* ---------- Campos ---------- */
 .field-label {
   display: flex;
   flex-direction: column;
@@ -393,7 +383,6 @@ select.field {
   color: #ffc9b6;
 }
 
-/* ---------- Chips e badges ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -468,7 +457,6 @@ select.field {
   color: var(--lima);
 }
 
-/* Interruptor */
 .switch {
   position: relative;
   display: inline-flex;
@@ -516,7 +504,6 @@ select.field {
   outline-offset: 2px;
 }
 
-/* ---------- Página ---------- */
 .page {
   width: 100%;
   max-width: 1240px;
@@ -583,7 +570,6 @@ select.field {
   }
 }
 
-/* Aviso rápido (toast) */
 .toast {
   position: fixed;
   left: 50%;
@@ -616,7 +602,6 @@ select.field {
   }
 }
 
-/* ---------- Entradas (padrão Kliq: fade + subida curta, em sequência) ---------- */
 @keyframes enter-up {
   from {
     opacity: 0;
@@ -731,7 +716,6 @@ select.field {
   }
 }
 
-/* Modal */
 dialog.modal {
   border: 0;
   padding: 0;

@@ -12,7 +12,6 @@ import { ScaleInput } from '../../shared/scale-input';
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SOURCES: Source[] = ['link', 'qr', 'whatsapp', 'email'];
 
-/** Página pública que o cliente final responde (sem login). */
 @Component({
   selector: 'app-survey',
   imports: [FormsModule, TPipe, Icon, LanguageSwitcher, ScaleInput],

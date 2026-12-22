@@ -41,7 +41,6 @@ export class EditorPage implements OnInit {
   private toast = inject(Toast);
   readonly i18n = inject(I18n);
 
-  /** Vem da rota /modelos/:id (ausente ao criar) */
   readonly id = input<string>();
 
   readonly kinds = KIND_INFO;
@@ -131,7 +130,6 @@ export class EditorPage implements OnInit {
     if (this.full() || this.locked()) return;
     const text = type === 'boolean' ? 'Você voltaria a comprar com a gente?' : type === 'text' ? 'Quer deixar um comentário?' : 'Como você avalia…?';
     this.questions.update((list) => [...list, draft({ type, text: '', required: type !== 'text', isPrimary: false })]);
-    // Foco no campo da pergunta nova
     setTimeout(() => {
       const fields = document.querySelectorAll<HTMLTextAreaElement>('.q-text');
       const last = fields[fields.length - 1];
@@ -155,7 +153,6 @@ export class EditorPage implements OnInit {
   readonly primaryIndex = computed(() => this.questions().findIndex((q) => q.isPrimary));
   readonly canDropAt = (index: number) => index !== this.primaryIndex();
 
-  /** Soltou o bloco arrastado */
   drop(event: CdkDragDrop<DraftQuestion[]>) {
     const { previousIndex: from, currentIndex: to } = event;
     if (from === to || from === this.primaryIndex() || to === this.primaryIndex()) return;

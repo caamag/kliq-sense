@@ -1,17 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewEncapsulation, input, output, signal } from '@angular/core';
 import { TPipe } from '../core/i18n';
 
-/**
- * Abertura padrão da marca Kliq — a mesma do site e do Kliq Manager (portada de React para Angular).
- *
- * Coreografia (≈3,4 s):
- *  1. As quatro peças do símbolo se encaixam em volta do centro.
- *  2. O lettering "kli" é desenhado; o "q" aparece flutuando FORA da palavra, à direita.
- *  3. O "q" se aproxima, recua (antecipação) e dispara até se encaixar.
- *  4. No encontro: brilho verde, anel, faíscas e o "clique!" em cima do "q".
- *  5. O nome do produto ("sense") sobe embaixo do logotipo, seguido da assinatura.
- *  6. Cortina noite + lima sobe e revela a página.
- */
 export const BRAND_INTRO_HOLD = 3400;
 const CURTAIN_MS = 1100;
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
@@ -77,9 +66,7 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 export class BrandIntro implements OnInit, OnDestroy {
   readonly product = input('sense');
   readonly tagline = input('Opiniões que fazem sentido.');
-  /** A cortina começou a subir (bom momento para animar a página) */
   readonly reveal = output<void>();
-  /** A abertura terminou e pode ser removida */
   readonly done = output<void>();
 
   readonly out = signal(false);

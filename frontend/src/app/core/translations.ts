@@ -1,9 +1,4 @@
-/**
- * Traduções do Kliq Sense. A chave é o texto em português (que aparece como está quando o idioma é PT).
- * Faltou uma chave? A tela mostra o português — nunca uma chave crua.
- */
 export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
-  // Marca e navegação
   'clique!': { en: 'click!', es: '¡clic!' },
   'Carregando {name}': { en: 'Loading {name}', es: 'Cargando {name}' },
   'Opiniões que fazem sentido.': { en: 'Opinions that make sense.', es: 'Opiniones que tienen sentido.' },
@@ -16,7 +11,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Novo modelo': { en: 'New template', es: 'Nueva plantilla' },
   Sair: { en: 'Log out', es: 'Salir' },
 
-  // Login e cadastro
   Entrar: { en: 'Log in', es: 'Entrar' },
   'Entrando…': { en: 'Logging in…', es: 'Entrando…' },
   'Acesse as pesquisas e os resultados da sua empresa.': { en: "Access your company's surveys and results.", es: 'Accede a las encuestas y resultados de tu empresa.' },
@@ -45,7 +39,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
     es: 'Crea encuestas NPS y CSAT, compártelas por enlace o código QR y sigue la satisfacción de tus clientes.',
   },
 
-  // Lista de modelos
   Pesquisas: { en: 'Surveys', es: 'Encuestas' },
   'Os formulários que seus clientes respondem. Crie, compartilhe e acompanhe cada um.': {
     en: 'The forms your customers answer. Create, share and track each one.',
@@ -93,7 +86,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Modelo duplicado': { en: 'Template duplicated', es: 'Plantilla duplicada' },
   'Modelo excluído': { en: 'Template deleted', es: 'Plantilla eliminada' },
 
-  // NPS × CSAT
   'Lealdade: o quanto o cliente recomendaria sua empresa.': { en: 'Loyalty: how likely the customer is to recommend your company.', es: 'Lealtad: cuánto recomendaría el cliente tu empresa.' },
   'Pergunta principal de 0 a 10': { en: 'Main question from 0 to 10', es: 'Pregunta principal de 0 a 10' },
   '% promotores (9–10) − % detratores (0–6)': { en: '% promoters (9–10) − % detractors (0–6)', es: '% promotores (9–10) − % detractores (0–6)' },
@@ -121,7 +113,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Muito insatisfeito': { en: 'Very dissatisfied', es: 'Muy insatisfecho' },
   'Muito satisfeito': { en: 'Very satisfied', es: 'Muy satisfecho' },
 
-  // Perguntas sugeridas
   'Em uma escala de 0 a 10, quanto você recomendaria nossa empresa a um amigo ou colega?': {
     en: 'On a scale from 0 to 10, how likely are you to recommend our company to a friend or colleague?',
     es: 'En una escala del 0 al 10, ¿qué tan probable es que recomiendes nuestra empresa a un amigo o colega?',
@@ -134,7 +125,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Como você avalia…?': { en: 'How would you rate…?', es: '¿Cómo evalúas…?' },
   'Obrigado! Sua opinião ajuda a gente a melhorar.': { en: 'Thank you! Your feedback helps us improve.', es: '¡Gracias! Tu opinión nos ayuda a mejorar.' },
 
-  // Editor
   'Editar modelo': { en: 'Edit template', es: 'Editar plantilla' },
   'Monte o formulário que seu cliente vai responder. A prévia ao lado mostra como ele fica.': {
     en: 'Build the form your customer will answer. The preview shows how it looks.',
@@ -195,7 +185,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Alterações salvas': { en: 'Changes saved', es: 'Cambios guardados' },
   'Modelo criado! Agora é só compartilhar.': { en: 'Template created! Now just share it.', es: '¡Plantilla creada! Ahora solo compártela.' },
 
-  // Compartilhar
   'Compartilhar pesquisa': { en: 'Share survey', es: 'Compartir encuesta' },
   'Envie o link pelo canal que preferir ou imprima o QR code. Cada resposta cai direto nos relatórios.': {
     en: 'Send the link through any channel or print the QR code. Every response goes straight to your reports.',
@@ -236,7 +225,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Link direto': { en: 'Direct link', es: 'Enlace directo' },
   'QR code': { en: 'QR code', es: 'Código QR' },
 
-  // Pesquisa pública
   Progresso: { en: 'Progress', es: 'Progreso' },
   'Pesquisa de satisfação': { en: 'Satisfaction survey', es: 'Encuesta de satisfacción' },
   'Sobre você': { en: 'About you', es: 'Sobre ti' },
@@ -256,7 +244,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Verifique sua conexão e tente de novo.': { en: 'Check your connection and try again.', es: 'Verifica tu conexión e inténtalo de nuevo.' },
   'Pesquisa feita com': { en: 'Survey made with', es: 'Encuesta hecha con' },
 
-  // Relatórios
   Resultados: { en: 'Results', es: 'Resultados' },
   'Acompanhe a nota, quem promove e quem critica, e o que os clientes estão dizendo.': {
     en: "Track the score, who promotes and who criticizes, and what customers are saying.",
@@ -314,7 +301,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   Canal: { en: 'Channel', es: 'Canal' },
   Data: { en: 'Date', es: 'Fecha' },
 
-  // Mensagens do servidor
   'Algo deu errado. Tente de novo.': { en: 'Something went wrong. Please try again.', es: 'Algo salió mal. Inténtalo de nuevo.' },
   'Não foi possível falar com o servidor.': { en: "Couldn't reach the server.", es: 'No fue posible conectar con el servidor.' },
   'E-mail ou senha incorretos.': { en: 'Incorrect email or password.', es: 'Correo o contraseña incorrectos.' },
@@ -344,14 +330,12 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
     es: 'Esta plantilla ya tiene respuestas: puedes editar los textos, pero no agregar, quitar ni cambiar el tipo de las preguntas. Duplica la plantilla para cambiar su estructura.',
   },
 
-  // Menu lateral e cartões dos modelos
   Empresa: { en: 'Company', es: 'Empresa' },
   'Dados da empresa': { en: 'Company details', es: 'Datos de la empresa' },
   'NPS geral': { en: 'Overall NPS', es: 'NPS general' },
   'CSAT geral': { en: 'Overall CSAT', es: 'CSAT general' },
   'Calculado com todas as respostas desde a criação': { en: 'Calculated from every response since it was created', es: 'Calculado con todas las respuestas desde su creación' },
 
-  // Página da empresa
   Configurações: { en: 'Settings', es: 'Configuración' },
   'Nome, descrição e logo aparecem para o cliente na página da pesquisa e no cartaz do QR code.': {
     en: 'Name, description and logo are shown to customers on the survey page and on the QR code poster.',
@@ -381,7 +365,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Logo removida': { en: 'Logo removed', es: 'Logo quitado' },
   'Dados da empresa salvos': { en: 'Company details saved', es: 'Datos de la empresa guardados' },
 
-  // Editor: arrastar perguntas
   'Segure o puxador à esquerda e arraste para mudar a ordem. A pergunta principal fica fixa.': {
     en: 'Hold the handle on the left and drag to reorder. The main question stays in place.',
     es: 'Mantén presionado el asa de la izquierda y arrastra para cambiar el orden. La pregunta principal queda fija.',
@@ -389,7 +372,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'A pergunta principal não muda de posição': { en: 'The main question keeps its position', es: 'La pregunta principal no cambia de posición' },
   'Pergunta {n}: arraste ou use as setas para mudar a ordem': { en: 'Question {n}: drag or use the arrow keys to reorder', es: 'Pregunta {n}: arrastra o usa las flechas para cambiar el orden' },
 
-  // Cartaz do QR code
   'Sua opinião importa': { en: 'Your opinion matters', es: 'Tu opinión importa' },
   'Conte como foi sua experiência. Leva menos de 1 minuto.': { en: 'Tell us about your experience. It takes less than a minute.', es: 'Cuéntanos cómo fue tu experiencia. Toma menos de 1 minuto.' },
   'Baixar cartaz para imprimir': { en: 'Download printable poster', es: 'Descargar cartel para imprimir' },
@@ -400,7 +382,6 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
     es: 'El cartel trae el logo y el nombre de tu empresa, una invitación a responder y el código QR. Pégalo en el mostrador, la mesa o la vidriera.',
   },
 
-  // Relatórios: evolução
   Acumulada: { en: 'Cumulative', es: 'Acumulada' },
   Dia: { en: 'Day', es: 'Día' },
   Semana: { en: 'Week', es: 'Semana' },

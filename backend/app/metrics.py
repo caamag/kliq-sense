@@ -22,7 +22,6 @@ def classify(kind: str, score: int | None) -> str | None:
 
 
 def summarize(kind: str, scores: list[int]) -> dict:
-    """Totais e nota de uma lista de notas da pergunta principal."""
     total = len(scores)
     counts = Counter(classify(kind, s) for s in scores)
     pos, neu, neg = counts["positive"], counts["neutral"], counts["negative"]

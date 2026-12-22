@@ -1,7 +1,5 @@
 import { PublicSurvey, Report, Session, Template, TemplateSummary } from '../core/models';
 
-/** Dados de exemplo usados pelos testes. */
-
 export const SESSION: Session = {
   token: 'tok-123',
   user: { id: 'u1', name: 'Ana Souza', email: 'ana@empresa.com' },

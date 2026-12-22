@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { I18n, LANGS, TPipe } from '../core/i18n';
 import { Icon } from './icon';
 
-/** PT · EN · ES — um toque para mudar; a escolha fica salva no aparelho. */
 @Component({
   selector: 'app-language-switcher',
   imports: [Icon, TPipe],

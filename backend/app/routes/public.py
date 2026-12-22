@@ -1,5 +1,3 @@
-"""Rotas abertas: a pesquisa que o cliente final responde (sem login)."""
-
 from flask import Blueprint, jsonify, request
 
 from ..errors import ApiError

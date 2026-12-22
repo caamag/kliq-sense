@@ -1,9 +1,3 @@
-/**
- * Cartaz do QR code para imprimir (A4 em pé, 150 dpi = 1240 × 1754 px).
- * Marca da empresa no topo, convite para responder, QR grande num painel escuro da Kliq
- * e "kliq sense" discreto no rodapé.
- */
-
 export interface PosterData {
   qr: string;
   title: string;
@@ -82,7 +76,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-/** Logotipo "kliq sense" (versão clara) como SVG, para desenhar no rodapé do cartaz. */
 export function kliqLogoSvg(): string {
   const pieces = [
     ['#B2E32A', 18, 18, 50, 18],
@@ -118,17 +111,15 @@ async function ensureFonts() {
   }
 }
 
-/** Desenha o cartaz. As imagens já vêm carregadas (logo pode ser null). */
 export function drawPoster(
   ctx: CanvasRenderingContext2D,
   data: PosterData,
   images: { qr: HTMLImageElement | null; logo: HTMLImageElement | null; kliq: HTMLImageElement | null },
 ) {
   const W = POSTER_W;
-  const M = 90; // margem
+  const M = 90;
   ctx.textBaseline = 'alphabetic';
 
-  // Fundo: névoa, brilhos lima e a grade sutil da Kliq
   ctx.fillStyle = C.nevoa;
   ctx.fillRect(0, 0, W, POSTER_H);
   const glow = (x: number, y: number, r: number, color: string) => {
@@ -155,7 +146,6 @@ export function drawPoster(
     ctx.stroke();
   }
 
-  // Marca da empresa
   const tile = 132;
   const top = 96;
   ctx.save();
@@ -195,7 +185,6 @@ export function drawPoster(
     wrapLines(ctx, desc, textW, 2).forEach((l, i) => ctx.fillText(l, textX, top + 100 + i * 36));
   }
 
-  // Convite
   ctx.fillStyle = C.noite;
   ctx.font = `700 100px ${SORA}`;
   // Largura menor de propósito: o convite quebra em duas linhas e a última ganha o verde
@@ -214,7 +203,6 @@ export function drawPoster(
     y += 48;
   });
 
-  // Painel escuro com o QR
   const panelY = Math.max(y + 24, 760);
   const panelH = 840;
   ctx.save();
@@ -254,7 +242,6 @@ export function drawPoster(
   ctx.font = `400 28px ${INTER}`;
   ctx.fillText(wrapLines(ctx, data.surveyTitle, W - M * 2 - 120, 1)[0] ?? '', W / 2, scanY + 50);
 
-  // Rodapé: "kliq sense", discreto
   const footY = panelY + panelH + 82;
   ctx.font = `400 24px ${INTER}`;
   ctx.fillStyle = C.salvia;
@@ -269,7 +256,6 @@ export function drawPoster(
   if (images.kliq) ctx.drawImage(images.kliq, startX + labelW + 16, footY - logoH + 9, logoW, logoH);
 }
 
-/** Monta o cartaz e devolve um PNG (data URL). */
 export async function buildPoster(data: PosterData): Promise<string> {
   await ensureFonts();
   const [qr, logo, kliq] = await Promise.all([

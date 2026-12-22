@@ -17,7 +17,6 @@
     </div>
 
     <div class="layout">
-      <!-- QR code -->
       <section class="panel-dark qr-panel enter">
         <div class="qr-head">
           <span class="badge" [class]="'badge ' + template()!.kind">{{ kinds[template()!.kind].name }}</span>
@@ -53,7 +52,6 @@
       </section>
 
       <div class="col enter">
-        <!-- Link -->
         <section class="card card-pad block">
           <h2><app-icon name="link" [size]="18" /> {{ 'Link da pesquisa' | t }}</h2>
           <div class="link-row">
@@ -63,7 +61,6 @@
           <a [href]="baseUrl()" target="_blank" rel="noopener" class="open"><app-icon name="external" [size]="14" /> {{ 'Abrir a pesquisa numa nova aba' | t }}</a>
         </section>
 
-        <!-- Mensagem e canais -->
         <section class="card card-pad block">
           <h2><app-icon name="send" [size]="18" /> {{ 'Enviar para o cliente' | t }}</h2>
           <label class="field-label">

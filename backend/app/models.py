@@ -1,10 +1,3 @@
-"""Modelos do Kliq Sense.
-
-Empresa (Company) -> Usuários (User) e Modelos de pesquisa (Template).
-Modelo -> Perguntas (Question, no máximo 10) e Respostas (Response).
-Resposta -> Uma resposta por pergunta (Answer).
-"""
-
 import secrets
 import uuid
 from datetime import datetime, timezone
@@ -58,7 +51,6 @@ class Company(db.Model):
     templates: Mapped[list["Template"]] = relationship(back_populates="company", cascade="all, delete-orphan")
 
     def logo_src(self) -> str | None:
-        """Endereço que o frontend usa na <img>: o link externo ou a rota que serve o arquivo."""
         if self.logo_mime:
             stamp = int(self.logo_updated_at.timestamp()) if self.logo_updated_at else 0
             return f"/api/public/companies/{self.id}/logo?v={stamp}"

@@ -34,7 +34,6 @@ function shouldShowIntro(): boolean {
 export class App {
   readonly toast = inject(Toast);
   readonly showIntro = signal(shouldShowIntro());
-  /** Enquanto a abertura cobre a tela, as entradas da página ficam pausadas */
   readonly introPlaying = signal(this.showIntro());
 
   finishIntro() {

@@ -13,7 +13,6 @@
 .step { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--lima); color: var(--noite); font-weight: 700; font-size: 13px; font-family: var(--display); }
 .small { font-size: 13px; }
 
-/* Tipo NPS/CSAT */
 .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .kind {
   display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 20px; text-align: left;
@@ -34,7 +33,6 @@
 .kind dt { color: var(--salvia); font-weight: 600; }
 .kind dd { margin: 0; color: var(--texto-2); }
 
-/* Perguntas */
 .counter { font-family: var(--display); font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--broto); color: var(--floresta); }
 .counter.full { background: var(--noite); color: var(--lima); }
 .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #fff8e6; color: #6b4c00; font-size: 13px; }
@@ -42,7 +40,6 @@
 .questions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .q { display: flex; gap: 12px; padding: 14px; border-radius: 18px; border: 1px solid var(--borda); background: #fcfdfc; animation: enter-up .45s var(--ease-out) both; }
 .q.primary { border-color: #cfe5b3; background: #f6fbef; }
-/* Puxador: a coluna da esquerda inteira; segurar e arrastar move o bloco todo */
 .q-side {
   display: flex; flex-direction: column; align-items: center; gap: 8px; align-self: stretch;
   padding: 4px; margin: -4px 0 -4px -4px; border: 0; border-radius: 14px; background: transparent;
@@ -56,7 +53,6 @@
 .q.primary .q-num { background: var(--floresta); }
 .drag-tip { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ardosia); margin-top: -6px; }
 
-/* Arrastando: o bloco flutua, o lugar de destino aparece tracejado e os outros deslizam */
 .q.cdk-drag-preview {
   box-shadow: 0 30px 60px -24px rgba(3, 28, 4, .45), 0 0 0 2px var(--folha);
   background: #fff; animation: none; cursor: grabbing;
@@ -93,7 +89,6 @@
 .add-plus { margin-left: auto; color: var(--salvia); }
 .add .muted { grid-column: 1 / -1; }
 
-/* Ícones */
 .icons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .icon-opt {
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border-radius: 18px;
@@ -104,7 +99,6 @@
 .icon-opt[aria-checked='true'] { border-color: var(--floresta); box-shadow: 0 0 0 3px rgba(178, 227, 42, .3); }
 .mini-scale { pointer-events: none; zoom: .72; }
 
-/* Prévia */
 .preview-col { align-self: stretch; }
 .preview-sticky { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 10px; }
 .preview-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ardosia); }

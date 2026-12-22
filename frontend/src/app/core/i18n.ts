@@ -59,7 +59,6 @@ export class I18n {
     return out;
   }
 
-  /** Número no formato do idioma (1.234 / 1,234) */
   num(value: number | null | undefined, digits = 0): string {
     if (value == null) return '—';
     return new Intl.NumberFormat(this.locale, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
@@ -71,7 +70,6 @@ export class I18n {
     return new Intl.DateTimeFormat(this.locale, opts).format(d);
   }
 
-  /** "há 3 dias", "2 hours ago"… */
   relative(iso: string | null | undefined): string {
     if (!iso) return '—';
     const diff = (new Date(iso).getTime() - Date.now()) / 1000;

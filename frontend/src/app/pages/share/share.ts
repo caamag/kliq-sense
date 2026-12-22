@@ -43,7 +43,6 @@ export class SharePage implements OnInit {
   });
 
   constructor() {
-    // QR code: refeito quando a cor muda
     effect(() => {
       const url = this.linkFor('qr');
       const color = this.qrColor() === 'dark' ? '#031C04' : '#195609';
@@ -104,7 +103,6 @@ export class SharePage implements OnInit {
     a.click();
   }
 
-  /** Só o QR code, sem o cartaz */
   downloadQr() {
     const data = this.qr();
     const t = this.template();
@@ -112,7 +110,6 @@ export class SharePage implements OnInit {
     this.save(data, `qrcode-${t.shareToken}.png`);
   }
 
-  /** Cartaz para imprimir: marca da empresa, convite, QR grande e "kliq sense" no rodapé */
   async downloadPoster() {
     const qr = this.qr();
     const t = this.template();

@@ -50,7 +50,6 @@ export const SCALE_ICONS: { id: ScaleIcon; label: string }[] = [
   { id: 'numbers', label: 'Números' },
 ];
 
-/** Nomes das categorias em cada tipo de pesquisa */
 export function categoryLabels(kind: Kind): Record<Category, string> {
   return kind === 'nps'
     ? { positive: 'Promotores', neutral: 'Neutros', negative: 'Detratores' }
@@ -67,7 +66,6 @@ export function categoryOne(kind: Kind, c: Category | null): string {
 
 export const CATEGORY_CLASS: Record<Category, string> = { positive: 'pos', neutral: 'neu', negative: 'neg' };
 
-/** Texto do valor da nota principal: NPS com sinal, CSAT com % */
 export function formatScore(kind: Kind, score: number | null | undefined): string {
   if (score == null) return '—';
   if (kind === 'nps') return score > 0 ? `+${score}` : String(score);
