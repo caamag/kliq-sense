@@ -99,6 +99,16 @@ describe('SurveyPage', () => {
     expect(cmp.state()).toBe('closed');
   });
 
+  it('asks the customer to wait when sending too often', async () => {
+    const { cmp, api } = await setup();
+    api.submit.mockRejectedValue(apiError(429, 'rate_limited', 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente de novo.'));
+    fill(cmp);
+    await cmp.submit();
+    expect(cmp.state()).toBe('form');
+    expect(cmp.error()).toBe('Muitas tentativas em pouco tempo. Aguarde um minuto e tente de novo.');
+    expect(cmp.sending()).toBe(false);
+  });
+
   it('shows other submit errors and lets the user retry', async () => {
     const { cmp, api } = await setup();
     api.submit.mockRejectedValue(apiError(422, 'invalid_answer', 'Nota fora da escala.'));

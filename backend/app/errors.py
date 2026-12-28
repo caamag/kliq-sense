@@ -28,6 +28,11 @@ def register_error_handlers(app):
     def _too_large(_):
         return jsonify({"error": {"code": "logo_too_large", "message": "A imagem passou de 2 MB."}}), 413
 
+    @app.errorhandler(429)
+    def _rate_limited(_):
+        message = "Muitas tentativas em pouco tempo. Aguarde um minuto e tente de novo."
+        return jsonify({"error": {"code": "rate_limited", "message": message}}), 429
+
     @app.errorhandler(405)
     def _method(_):
         return jsonify({"error": {"code": "method_not_allowed", "message": "Método não permitido."}}), 405

@@ -1,8 +1,8 @@
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..errors import ApiError
-from ..extensions import db
+from ..extensions import db, limiter
 from ..models import Company, User
 from ..security import create_token, login_required
 from ..validation import email_field, text_field
@@ -18,7 +18,18 @@ def _session(user: User) -> dict:
     }
 
 
+def _limit(name: str):
+    return lambda: current_app.config[name]
+
+
+def _login_email_key() -> str:
+    data = request.get_json(silent=True) or {}
+    email = data.get("email") if isinstance(data, dict) and isinstance(data.get("email"), str) else ""
+    return f"login:{email.strip().lower()}"
+
+
 @bp.post("/register")
+@limiter.limit(_limit("RATELIMIT_REGISTER"))
 def register():
     data = request.get_json(silent=True) or {}
     company_name = text_field(data, "companyName", max_len=120, label="nome da empresa")
@@ -38,10 +49,17 @@ def register():
 
 
 @bp.post("/login")
+@limiter.limit(_limit("RATELIMIT_LOGIN"))
+@limiter.limit(
+    _limit("RATELIMIT_LOGIN_PER_ACCOUNT"),
+    key_func=_login_email_key,
+    deduct_when=lambda response: response.status_code == 401,
+)
 def login():
     data = request.get_json(silent=True) or {}
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    email = data.get("email") if isinstance(data.get("email"), str) else ""
+    email = email.strip().lower()
+    password = data.get("password") if isinstance(data.get("password"), str) else ""
     user = db.session.scalar(db.select(User).filter_by(email=email)) if email else None
     if user is None or not check_password_hash(user.password_hash, password):
         raise ApiError(401, "invalid_credentials", "E-mail ou senha incorretos.")

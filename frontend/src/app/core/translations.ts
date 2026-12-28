@@ -312,6 +312,10 @@ export const TRANSLATIONS: Record<string, { en: string; es: string }> = {
   'Modelo não encontrado.': { en: 'Template not found.', es: 'Plantilla no encontrada.' },
   'Pesquisa não encontrada.': { en: 'Survey not found.', es: 'Encuesta no encontrada.' },
   'Esta pesquisa não está mais recebendo respostas.': { en: 'This survey is no longer accepting responses.', es: 'Esta encuesta ya no recibe respuestas.' },
+  'Muitas tentativas em pouco tempo. Aguarde um minuto e tente de novo.': {
+    en: 'Too many attempts in a short time. Wait a minute and try again.',
+    es: 'Demasiados intentos en poco tiempo. Espera un minuto y vuelve a intentarlo.',
+  },
   'Responda todas as perguntas obrigatórias.': { en: 'Answer all required questions.', es: 'Responde todas las preguntas obligatorias.' },
   'Nota fora da escala.': { en: 'Score out of range.', es: 'Nota fuera de la escala.' },
   'Resposta inválida.': { en: 'Invalid answer.', es: 'Respuesta inválida.' },

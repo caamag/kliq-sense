@@ -5,10 +5,11 @@ load_dotenv()
 
 from flask import Flask, jsonify  # noqa: E402
 from flask_cors import CORS  # noqa: E402
+from werkzeug.middleware.proxy_fix import ProxyFix  # noqa: E402
 
 from .config import Config  # noqa: E402
 from .errors import register_error_handlers
-from .extensions import db, migrate
+from .extensions import db, limiter, migrate
 
 
 def create_app(config_class=Config) -> Flask:
@@ -16,8 +17,13 @@ def create_app(config_class=Config) -> Flask:
     app.config.from_object(config_class)
     app.json.sort_keys = False
 
+    proxies = app.config["TRUSTED_PROXIES"]
+    if proxies:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=proxies)
+
     db.init_app(app)
     migrate.init_app(app, db)
+    limiter.init_app(app)
     CORS(app, resources={r"/api/*": {"origins": app.config["FRONTEND_URL"]}})
 
     from . import models  # noqa: F401  (registra as tabelas)

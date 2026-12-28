@@ -1,7 +1,7 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from ..errors import ApiError
-from ..extensions import db
+from ..extensions import db, limiter
 from ..models import SOURCES, Answer, Response, Template
 from ..validation import email_field, text_field
 
@@ -15,7 +15,16 @@ def _get_by_token(token: str) -> Template:
     return template
 
 
+def _limit(name: str):
+    return lambda: current_app.config[name]
+
+
+def _survey_key() -> str:
+    return f"survey:{(request.view_args or {}).get('token', '')}"
+
+
 @bp.get("/surveys/<token>")
+@limiter.limit(_limit("RATELIMIT_SURVEY_READ"))
 def get_survey(token):
     template = _get_by_token(token)
     return jsonify(
@@ -37,6 +46,8 @@ def get_survey(token):
 
 
 @bp.post("/surveys/<token>/responses")
+@limiter.limit(_limit("RATELIMIT_SUBMIT"))
+@limiter.limit(_limit("RATELIMIT_SUBMIT_PER_SURVEY"), key_func=_survey_key)
 def submit(token):
     template = _get_by_token(token)
     if not template.is_active:
